@@ -391,3 +391,11 @@ select{font:inherit;color:inherit;height:50px;border:2px solid var(--linea);bord
 #ll-items.prioritats li::before{counter-increment:n;content:counter(n);flex:none;width:26px;line-height:44px;text-align:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;order:0}#ll-items.prioritats .nansa{order:-1}
 #ll-form{display:flex;gap:8px;margin-top:18px}#ll-nou{flex:1;min-width:0;height:50px;border:2px solid var(--linea);border-radius:14px;padding:0 14px;font:inherit}#ll-form button{flex:none}
 @media(prefers-reduced-motion:reduce){#ll-barra::before{transition:none}}
+
+/* Menú «Més» al mòbil */
+#mes-seccions{display:none}#i-mes{stroke-width:3.5}
+#full-mes{margin:auto auto max(12px,env(safe-area-inset-bottom));width:calc(100vw - 24px);max-width:560px;padding:20px}#full-mes .cabecera{margin-bottom:8px}#full-mes h2{margin:0}
+#full-mes>div:last-child{display:grid;gap:4px}#full-mes [data-ir]{display:flex;align-items:center;gap:14px;min-height:56px;padding:0 14px;text-align:left;font-size:17px}#full-mes [data-ir]:hover{background:var(--suelo)}#full-mes [aria-current]{background:var(--tinta);color:#fff}
+@media(max-width:900px){#mes-seccions{display:flex}#mes-seccions.aqui{background:var(--tinta);color:#fff}nav{gap:2px}}
+@media(max-width:420px){nav{padding:8px 6px}nav button span{font-size:11.5px}}
+@media(max-width:360px){nav{padding:6px 3px;gap:0}nav button span{font-size:10.5px}}

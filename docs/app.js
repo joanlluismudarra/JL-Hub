@@ -101,6 +101,11 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
+    // Al mòbil, aquests apartats són dins de «Més».
+    if ($('full-mes').open) $('full-mes').close();
+    let dins = false;
+    $('full-mes').querySelectorAll('[data-ir]').forEach((b) => { if (b.dataset.ir === vista) { dins = true; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current'); });
+    $('mes-seccions').classList.toggle('aqui', dins);
     plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa(); llistes.dibuixa(vista);
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
@@ -110,6 +115,11 @@
     scrollTo(0, 0);
   }
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
+
+  $('mes-seccions').addEventListener('click', () => $('full-mes').showModal());
+  $('full-mes-tanca').addEventListener('click', () => $('full-mes').close());
+  $('full-mes').addEventListener('click', (e) => { if (e.target === $('full-mes')) $('full-mes').close(); });
+  addEventListener('resize', () => { if (innerWidth > 900 && $('full-mes').open) $('full-mes').close(); });
 
   const economia = crearEconomia({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor });
   const tasques = crearTasques({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a), canvia: () => calendari.tasques() });
@@ -127,7 +137,7 @@
   }
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
-    if ($('ficha').open) $('ficha').close();
+    for (const id of ['ficha', 'full-mes']) if ($(id).open) $(id).close();
     plan.vaciar(); economia.buida(); tasques.buida(); salut.buida(); calendari.buida(); llistes.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
