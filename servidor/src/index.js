@@ -35,6 +35,7 @@ export class Caja extends DurableObject {
         CREATE TABLE IF NOT EXISTS fotos (
           id TEXT PRIMARY KEY, version TEXT NOT NULL, datos BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS quotes (id TEXT PRIMARY KEY, nom TEXT NOT NULL, nota TEXT NOT NULL, import REAL NOT NULL, cada TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS llistes (id TEXT PRIMARY KEY, llista TEXT NOT NULL, text TEXT NOT NULL, fet INTEGER NOT NULL, ordre INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS extres (
           id TEXT PRIMARY KEY, mes TEXT NOT NULL, concepte TEXT NOT NULL,
           import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);
@@ -147,6 +148,27 @@ export class Caja extends DurableObject {
   desarQuota(id, q) { this.sql.exec('INSERT OR REPLACE INTO quotes VALUES (?, ?, ?, ?, ?)', id, q.nom, q.nota, q.import, q.cada); }
   treureQuota(id) { this.sql.exec('DELETE FROM quotes WHERE id = ?', id); }
   treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
+
+  // Propòsits i prioritats: un element nou va al final, i l'ordre es desa a part.
+  llistes() {
+    const tot = this.sql.exec('SELECT id, llista, text, fet FROM llistes ORDER BY ordre, id').toArray();
+    const una = (nom) => tot.filter((x) => x.llista === nom).map(({ id, text, fet }) => ({ id, text, fet: fet === 1 }));
+    return { prioritats: una('prioritats'), proposits: una('proposits') };
+  }
+  desaElement(nom, id, x) {
+    if (this.sql.exec('SELECT 1 FROM llistes WHERE id = ?', id).toArray().length) {
+      this.sql.exec('UPDATE llistes SET text = ?, fet = ? WHERE id = ? AND llista = ?', x.text, x.fet ? 1 : 0, id, nom);
+      return true;
+    }
+    const { n, dalt } = this.sql.exec('SELECT count(*) AS n, coalesce(max(ordre), -1) AS dalt FROM llistes WHERE llista = ?', nom).one();
+    if (n >= 100) return false;
+    this.sql.exec('INSERT INTO llistes VALUES (?, ?, ?, ?, ?)', id, nom, x.text, x.fet ? 1 : 0, dalt + 1);
+    return true;
+  }
+  ordena(nom, ids) {
+    this.ctx.storage.transactionSync(() => ids.forEach((id, i) => this.sql.exec('UPDATE llistes SET ordre = ? WHERE id = ? AND llista = ?', i, id, nom)));
+  }
+  treuElement(nom, id) { this.sql.exec('DELETE FROM llistes WHERE id = ? AND llista = ?', id, nom); }
 
   ergon() {
     const tenim = new Set(this.sql.exec('SELECT id FROM ergon_fotos').toArray().map((f) => f.id));
@@ -455,6 +477,20 @@ export default {
       return responder(await caja.economia());
     }
 
+    if (ruta === 'GET /llistes') return responder(await caja.llistes());
+    const [, llista, element] = ruta.match(/^(?:PUT|DELETE) \/llistes\/(prioritats|proposits)\/(ordre|[0-9a-f-]{36})$/) ?? [];
+    if (llista) {
+      if (peticion.method === 'DELETE') { if (element !== 'ordre') await caja.treuElement(llista, element); return responder({ ok: true }); }
+      const d = await cuerpo();
+      if (element === 'ordre') {
+        if (!Array.isArray(d?.ids) || d.ids.length > 200 || !d.ids.every((x) => typeof x === 'string')) return responder({ error: 'ordre' }, 400);
+        await caja.ordena(llista, d.ids);
+        return responder({ ok: true });
+      }
+      const text = typeof d?.text === 'string' ? d.text.trim() : '';
+      if (!text || text.length > 200) return responder({ error: 'text' }, 400);
+      return await caja.desaElement(llista, element, { text, fet: d.fet === true }) ? responder({ ok: true }) : responder({ error: 'plena' }, 400);
+    }
     if (ruta === 'GET /calendari') return responder(await caja.calendari());
     if (ruta === 'POST /calendari/clau') return responder({ clau: await caja.novaClau('calendari') });
     if (ruta === 'DELETE /calendari') { await caja.oblidaCalendari(); return responder(await caja.calendari()); }

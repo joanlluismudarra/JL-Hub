@@ -376,3 +376,18 @@ select{font:inherit;color:inherit;height:50px;border:2px solid var(--linea);bord
   #ca-avui{padding:0 10px}}
 @media(max-width:900px){nav button{min-width:0}nav button span{font-size:12px}}
 @media(max-width:360px){nav{padding:6px 4px;inset-inline:8px}nav button span{font-size:11px}}
+
+/* Propòsits i Prioritats */
+.llista{grid-column:span 12;max-width:860px}#ll-text{color:var(--gris);margin:6px 0 22px}#ll-resum{font-weight:600}
+#ll-barra{height:12px;border-radius:6px;background:var(--suelo);margin:10px 0 18px;overflow:hidden}#ll-barra::before{content:'';display:block;height:100%;width:var(--p,0%);border-radius:6px;background:var(--azul);transition:width .5s}
+#ll-items{position:relative;list-style:none;margin:0;padding:0;counter-reset:n}
+#ll-items li{position:relative;display:flex;align-items:flex-start;background:#fff;border-bottom:1px solid var(--linea);padding:6px 0}
+#ll-items button{flex:none;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;color:var(--gris);border-radius:12px}#ll-items button:hover{background:var(--suelo);color:var(--tinta)}
+#ll-items .nansa{width:32px;cursor:grab;touch-action:none;margin-left:-8px}.nansa .i{stroke-width:3;stroke-linecap:round}
+#ll-items .viatja{z-index:2;border-radius:16px;border-color:transparent;box-shadow:0 8px 28px rgb(13 16 32/.2)}#ll-items .viatja .nansa{cursor:grabbing}
+.marca-fet .i{width:28px;height:28px;padding:4px;border:2px solid #8a90a0;border-radius:9px;stroke:transparent;stroke-width:3.5}.fet .marca-fet .i{background:var(--azul);border-color:var(--azul);stroke:#fff}
+#ll-items textarea{flex:1;min-width:0;border:0;border-radius:12px;background:none;font:inherit;font-size:18px;font-weight:500;line-height:1.4;color:inherit;resize:none;overflow:hidden;padding:9px 8px;margin:0;display:block}
+#ll-items textarea:hover{background:var(--suelo)}#ll-items textarea:focus{background:var(--suelo);outline:2px solid var(--azul)}#ll-items .fet textarea{color:var(--gris);text-decoration:line-through}
+#ll-items.prioritats li::before{counter-increment:n;content:counter(n);flex:none;width:26px;line-height:44px;text-align:center;font-weight:700;font-size:20px;font-variant-numeric:tabular-nums;order:0}#ll-items.prioritats .nansa{order:-1}
+#ll-form{display:flex;gap:8px;margin-top:18px}#ll-nou{flex:1;min-width:0;height:50px;border:2px solid var(--linea);border-radius:14px;padding:0 14px;font:inherit}#ll-form button{flex:none}
+@media(prefers-reduced-motion:reduce){#ll-barra::before{transition:none}}

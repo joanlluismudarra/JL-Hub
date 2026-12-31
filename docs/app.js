@@ -93,8 +93,6 @@
   // Secciones
   const PRONTO = {
     vision: `Aquí hi aniran les imatges i frases del que vols per al ${meta}. És la missió següent després del teu pla.`,
-    prioridades: 'Aquí ordenaràs què va primer i què pot esperar. Es desbloqueja després del vision board.',
-    propositos: `Aquí hi anirà el que vols complir el ${meta}. Es desbloqueja després de les prioritats.`,
     dia: 'Aquí veuràs el resum de cada jornada. És l’última missió d’aquesta llista.',
   };
   function ir(vista) {
@@ -103,7 +101,7 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
-    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa();
+    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa(); llistes.dibuixa(vista);
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
       $('pronto-titulo').textContent = $('titulo').textContent;
@@ -117,6 +115,7 @@
   const tasques = crearTasques({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a), canvia: () => calendari.tasques() });
   const calendari = crearCalendari({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor, tasques, canvia: () => calendario() });
   const salut = crearSalut({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t) });
+  const llistes = crearLlistes({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a) });
   const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
   // Entrada
@@ -129,7 +128,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     if ($('ficha').open) $('ficha').close();
-    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida(); calendari.buida();
+    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida(); calendari.buida(); llistes.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -222,6 +221,7 @@
     economia.rep(datosEco);
     salut.obre();
     calendari.obre();
+    llistes.obre();
     tasques.obre(); // a part: si Todoist va lent, el hub no s'espera
     $('puerta').hidden = true;
     $('hub').hidden = false;
