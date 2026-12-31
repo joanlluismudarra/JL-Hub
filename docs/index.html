@@ -6,89 +6,80 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://hub.jlhub98.workers.dev http://localhost:8787; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#0d4656">
+<meta name="theme-color" content="#ffffff">
 <meta name="servidor" content="https://hub.jlhub98.workers.dev">
 <title>Hub</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
-<link rel="preload" href="fuentes/familjen.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css">
-<script src="cielo.js"></script>
+<link rel="preload" href="fuentes/onest.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=2">
 </head>
 <body class="fuera">
-
-<header>
-  <svg class="escena" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-    <defs>
-      <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" class="c1"/><stop offset="1" class="c2"/>
-      </linearGradient>
-      <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0" class="a1"/><stop offset="1" class="a2"/>
-      </linearGradient>
-      <clipPath id="aire"><rect width="1200" height="440"/></clipPath>
-    </defs>
-    <rect width="1200" height="440" fill="url(#cielo)"/>
-    <g class="estrellas"><circle cx="90" cy="90" r="2"/><circle cx="240" cy="210" r="1.6"/><circle cx="395" cy="60" r="2.2"/><circle cx="510" cy="250" r="1.6"/><circle cx="580" cy="110" r="1.8"/><circle cx="690" cy="55" r="2.2"/><circle cx="845" cy="80" r="1.6"/><circle cx="930" cy="190" r="2.2"/><circle cx="1050" cy="70" r="1.8"/><circle cx="1130" cy="230" r="2"/></g>
-    <g clip-path="url(#aire)">
-      <g class="sol"><circle class="halo" cx="745" cy="330" r="138"/><circle class="disco" cx="745" cy="330" r="92"/></g>
-      <path class="lejos" d="M0 372C70 340 120 330 190 352S330 398 400 402s120 20 190 38H0Z"/>
-      <path class="lejos" d="M1200 340c-60-28-110-14-160 14s-90 40-130 58-60 20-90 28h380Z"/>
-      <path class="cerca" d="M0 410c60-22 110-16 170 0s110 22 170 30H0Z"/>
-      <path class="cerca" d="M1200 392c-50-14-100 4-140 22s-80 20-110 26h250Z"/>
-    </g>
-    <rect y="439" width="1200" height="161" fill="url(#agua)"/>
-    <g class="reflejo"><rect x="655" y="446" width="180" height="7" rx="3.5"/><rect x="685" y="463" width="130" height="7" rx="3.5"/><rect x="660" y="482" width="112" height="7" rx="3.5"/><rect x="705" y="503" width="92" height="7" rx="3.5"/><rect x="722" y="526" width="48" height="7" rx="3.5"/></g>
-    <g class="barca"><path class="vela" d="M560 372c22 24 32 50 34 76h-34Z"/><path class="vela2" d="M554 386c-6 26-16 46-30 62h30Z"/><path class="casco" d="M512 454h94c-6 16-16 22-28 22h-44c-10 0-18-8-22-22Z"/></g>
-  </svg>
-
-  <div class="saludo">
-    <h1 id="hola">Hola</h1>
-    <p id="fecha"></p>
-  </div>
-  <nav hidden id="menu">
-    <button id="autorizar">Añadir dispositivo</button>
-    <button id="salir">Salir</button>
-  </nav>
-</header>
+<svg hidden><symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-vision" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.500"/></symbol><symbol id="i-prioridades" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol><symbol id="i-propositos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol><symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol><symbol id="i-proyectos" viewBox="0 0 24 24"><path d="m12 3 8.500 4.500L12 12 3.500 7.500ZM3.500 12 12 16.500 20.500 12M3.500 16.500 12 21l8.500-4.500"/></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></symbol><symbol id="i-vitalidad" viewBox="0 0 24 24"><path d="M12 8c-2-2.500-7-2-7 3.500C5 16 8.500 21 12 19.500 15.500 21 19 16 19 11.500 19 6 14 5.500 12 8ZM12 8c0-2 1-4 3.500-5"/></symbol><symbol id="i-inteligencia" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2ZM12 6v14"/></symbol><symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol></svg>
 
 <section id="puerta">
-  <form id="entrada" novalidate>
-    <label for="codigo">Código de Google Authenticator</label>
-    <input id="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" aria-describedby="aviso">
-    <p id="aviso" role="status"></p>
-  </form>
-  <form id="vincular" hidden novalidate>
-    <label for="enlace-dispositivo">Este dispositivo aún no está autorizado</label>
-    <input id="enlace-dispositivo" type="password" autocomplete="off" placeholder="Pega aquí tu enlace de acceso" aria-describedby="aviso2">
-    <button class="fuerte">Autorizar</button>
-    <p id="aviso2" role="status">Solo hace falta una vez. Después te bastará con el código.</p>
-  </form>
+  <div class="portal"></div>
+  <div class="acceso">
+    <h1>Hola</h1>
+    <form id="entrada" novalidate>
+      <label for="codigo">Código de Google Authenticator</label>
+      <input id="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" aria-describedby="aviso">
+      <p id="aviso" role="status"></p>
+    </form>
+    <form id="vincular" hidden novalidate>
+      <label for="enlace-dispositivo">Este dispositivo aún no está autorizado</label>
+      <input id="enlace-dispositivo" type="password" autocomplete="off" placeholder="Pega aquí tu enlace de acceso" aria-describedby="aviso2">
+      <button class="fuerte">Autorizar</button>
+      <p id="aviso2" role="status">Solo hace falta una vez. Después te bastará con el código.</p>
+    </form>
+  </div>
 </section>
 
-<main id="hub" hidden>
-  <section>
-    <h2 id="titulo-plan">Tu año</h2>
-    <div class="plan">
-      <article class="vision">
-        <svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <g transform="rotate(-5 120 120)"><rect x="42" y="34" width="150" height="180" fill="#fff"/><rect x="52" y="44" width="130" height="134" fill="#8fd0dc"/><path d="M52 178v-44l38-46 34 40 20-20 38 42v28Z" fill="#0d4656"/><path d="m90 88 14 17-14 8-12-10Z" fill="#fff"/></g>
-          <g transform="rotate(4 280 90)"><rect x="212" y="22" width="150" height="112" fill="#fff"/><rect x="221" y="31" width="132" height="94" fill="#ffc64d"/><circle cx="287" cy="125" r="42" fill="#f2553d"/><rect x="221" y="112" width="132" height="13" fill="#0d4656"/></g>
-          <g transform="rotate(-3 290 190)"><rect x="222" y="146" width="116" height="92" fill="#0d4656"/><path d="M240 214c16-44 28-44 40-18s24 14 40-30" fill="none" stroke="#ffc64d" stroke-width="9" stroke-linecap="round"/></g>
-          <circle cx="112" cy="36" r="7" fill="#f2553d"/><circle cx="292" cy="26" r="7" fill="#0d4656"/>
-        </svg>
-        <h3>Vision board</h3><p>Lo primero que montaremos juntos.</p>
-      </article>
-      <article class="prioridades"><h3>Prioridades</h3><p>Qué va antes y qué puede esperar. Llega pronto.</p></article>
-      <article class="propositos"><h3>Propósitos</h3><p>Lo que quieres cumplir este año. Llega pronto.</p></article>
-      <article class="dia"><h3>Mi día a día</h3><p>El resumen de cada jornada. Llega pronto.</p></article>
+<div id="hub" hidden>
+  <nav aria-label="Secciones">
+    <div class="marca"><img src="icono.svg" alt="" width="40" height="40"><b>Hub</b></div>
+    <button data-ir="inicio" aria-label="Inicio"><svg class="i" aria-hidden="true"><use href="#i-inicio"/></svg><span>Inicio</span></button><button data-ir="vision" aria-label="Vision board"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span>Vision board</span></button><button data-ir="prioridades" aria-label="Prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span>Prioridades</span></button><button data-ir="propositos" aria-label="Propósitos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span>Propósitos</span></button><button data-ir="dia" aria-label="Mi día a día"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span>Mi día a día</span></button><button data-ir="proyectos" aria-label="Proyectos"><svg class="i" aria-hidden="true"><use href="#i-proyectos"/></svg><span>Proyectos</span></button>
+  </nav>
+  <main>
+    <header class="arriba">
+      <h1 id="titulo">Inicio</h1>
+      <div><button id="autorizar">Añadir dispositivo</button><button id="salir">Salir</button></div>
+    </header>
+
+    <div class="rejilla">
+      <section class="panel saludo" data-en="inicio">
+        <div><h2 id="hola"></h2><p id="fecha"></p>
+          <p class="cuenta"><strong id="dia-anio"></strong><span id="de-anio"></span></p></div>
+        <div class="portal"></div>
+      </section>
+
+      <section class="panel calendario" data-en="inicio" aria-labelledby="mes">
+        <div class="cabecera"><h2 id="mes"></h2><div><button id="antes" class="redondo" aria-label="Mes anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><button id="despues" class="redondo" aria-label="Mes siguiente"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div></div>
+        <div id="dias"></div>
+      </section>
+
+      <section class="panel sistema" data-en="inicio">
+        <h2>Misiones</h2>
+        <ul><li><button data-ir="vision"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span><b>Vision board</b><small>Siguiente misión</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span><b>Prioridades</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="propositos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span><b>Propósitos</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span><b>Mi día a día</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li></ul>
+      </section>
+
+      <section class="panel personaje" data-en="inicio">
+        <h2>Tu personaje</h2>
+        <ul><li class="fuerza"><svg class="i" aria-hidden="true"><use href="#i-fuerza"/></svg><div><b>Fuerza</b><small>Deporte</small></div><i class="barra"></i><small>Sin datos todavía</small></li><li class="vitalidad"><svg class="i" aria-hidden="true"><use href="#i-vitalidad"/></svg><div><b>Vitalidad</b><small>Nutrición</small></div><i class="barra"></i><small>Sin datos todavía</small></li><li class="inteligencia"><svg class="i" aria-hidden="true"><use href="#i-inteligencia"/></svg><div><b>Inteligencia</b><small>Lectura</small></div><i class="barra"></i><small>Sin datos todavía</small></li></ul>
+      </section>
+
+      <section class="panel proyectos" data-en="inicio proyectos">
+        <div class="cabecera"><h2>Proyectos</h2><button id="nuevo" class="redondo" aria-label="Añadir proyecto"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg></button></div>
+        <ul id="proyectos"></ul>
+        <p id="vacio" hidden>Aún no hay proyectos. Añade el primero y lo tendrás aquí desde cualquier sitio.</p>
+      </section>
+
+      <section class="panel pronto" data-en="vision prioridades propositos dia">
+        <svg class="i" aria-hidden="true"><use id="pronto-icono" href="#i-vision"/></svg>
+        <h2 id="pronto-titulo"></h2><p id="pronto-texto"></p>
+      </section>
     </div>
-  </section>
-  <section>
-    <div class="cabecera"><h2>Proyectos</h2><button id="nuevo" class="fuerte">Añadir proyecto</button></div>
-    <ul id="proyectos"></ul>
-    <p id="vacio" hidden>Aún no hay proyectos. Añade el primero y lo tendrás aquí desde cualquier sitio.</p>
-  </section>
-</main>
+  </main>
+</div>
 <p id="nota" role="status"></p>
 
 <dialog id="ficha" aria-labelledby="ficha-titulo">
@@ -98,16 +89,16 @@
     <label for="p-detalle">Descripción</label><input id="p-detalle" maxlength="140" autocomplete="off">
     <label for="p-enlace">Enlace (si ya tiene web)</label><input id="p-enlace" type="url" maxlength="500" placeholder="https://" autocomplete="off">
     <fieldset><legend>Color</legend>
-      <label><input type="radio" name="color" value="coral" checked><span class="coral"></span>Coral</label>
-      <label><input type="radio" name="color" value="sol"><span class="sol-c"></span>Sol</label>
-      <label><input type="radio" name="color" value="espuma"><span class="espuma"></span>Espuma</label>
-      <label><input type="radio" name="color" value="arena"><span class="arena"></span>Arena</label>
+      <label><input type="radio" name="color" value="coral" checked><span class="coral"></span>Rojo</label>
+      <label><input type="radio" name="color" value="sol"><span class="sol"></span>Amarillo</label>
+      <label><input type="radio" name="color" value="espuma"><span class="espuma"></span>Azul</label>
+      <label><input type="radio" name="color" value="arena"><span class="arena"></span>Lila</label>
     </fieldset>
     <p id="ficha-aviso" role="alert"></p>
     <div class="acciones"><button type="button" id="borrar">Borrar</button><button type="button" id="cancelar">Cancelar</button><button class="fuerte">Guardar</button></div>
   </form>
 </dialog>
 <noscript>Esta página necesita JavaScript.</noscript>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>

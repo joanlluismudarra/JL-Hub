@@ -29,10 +29,82 @@
   const meta = hoy.getMonth() >= 10 ? anio + 1 : anio;
   const dias = Math.round((Date.UTC(anio + 1, 0, 1) - Date.UTC(anio, hoy.getMonth(), hoy.getDate())) / 864e5);
   const fecha = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
-  const cuenta = dias === 1 ? `Mañana empieza ${anio + 1}.`
-    : meta > anio ? `Quedan ${dias} días para ${meta}.` : `Quedan ${dias} días de ${anio}.`;
-  $('fecha').textContent = `Hoy es ${fecha}. ${cuenta}`;
-  $('titulo-plan').textContent = `Tu ${meta}`;
+  const total = Math.round((Date.UTC(anio + 1, 0, 1) - Date.UTC(anio, 0, 1)) / 864e5);
+  const dia = total - dias + 1;
+  $('fecha').textContent = `Hoy es ${fecha}.`;
+  $('dia-anio').textContent = dia;
+  $('de-anio').textContent = `de ${total} días. ${dias === 1 ? `Mañana empieza ${anio + 1}.` : `Quedan ${dias - 1} de ${anio}.`}`;
+
+  // El portal es también el reloj del año: 12 meses por dentro, un trazo por día por fuera.
+  function portal(n) {
+    const punto = (r, g) => { const a = (g - 90) * Math.PI / 180; return `${(200 + r * Math.cos(a)).toFixed(2)} ${(200 + r * Math.sin(a)).toFixed(2)}`; };
+    let dias1 = '', dias2 = '', meses = '';
+    for (let d = 0; d < total; d++) {
+      const g = (d + .5) * 360 / total, t = `M${punto(184, g)}L${punto(d % 7 ? 191 : 195, g)}`;
+      if (d < dia) dias1 += t; else dias2 += t;
+    }
+    for (let m = 0; m < 12; m++) {
+      const a = m * 30 + 1.4, b = (m + 1) * 30 - 1.4;
+      meses += `<path class="${m < hoy.getMonth() ? 'mes' : m === hoy.getMonth() ? 'mes ahora' : 'mes futuro'}" d="M${punto(166, a)}A166 166 0 0 1 ${punto(166, b)}"/>`;
+    }
+    return `<svg viewBox="0 0 400 400" role="img" aria-label="Día ${dia} de ${total} del año">
+      <defs><radialGradient id="luz${n}" cx=".5" cy=".56" r=".56"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="#cfe5ff"/><stop offset=".66" stop-color="#4d8dff"/><stop offset="1" stop-color="#1537c8"/></radialGradient>
+      <clipPath id="disco${n}"><circle cx="200" cy="200" r="146"/></clipPath></defs>
+      <path class="dia-si" d="${dias1}"/><path class="dia-no" d="${dias2}"/>${meses}
+      <circle class="fondo" cx="200" cy="200" r="146" fill="url(#luz${n})"/>
+      <g clip-path="url(#disco${n})">
+        <g class="giro" fill="none" stroke="#fff" stroke-linecap="round"><path stroke-width="5" opacity=".5" d="M84 176A118 118 0 0 1 226 85"/><path stroke-width="3" opacity=".6" d="M108 132A114 114 0 0 1 176 88"/><path stroke-width="4" opacity=".45" d="M314 232A118 118 0 0 1 176 316"/><path stroke-width="3" opacity=".6" d="M300 150A112 112 0 0 1 311 214"/><path stroke-width="2.500" opacity=".5" d="M120 262A101 101 0 0 1 101 180"/></g>
+        <path fill="#0a1236" d="M40 318c60-13 100-18 160-18s104 5 160 18v60H40Z"/>
+        <path fill="#fff" opacity=".28" d="M150 303c30-3 70-3 100 0l26 45H124Z"/>
+      </g>
+      <g class="figura"><path fill="#0a0d1c" d="M186 286h11l-1 34h-12ZM204 286h11l3 34h-12Z"/>
+        <path fill="#0a0d1c" d="M190 199c-15 3-23 11-25 26l-5 32 7 3-13 47 17-7 5 11 13-13 10 9 11-9 12 13 6-11 17 7-13-47 8-4-6-31c-3-15-11-23-25-26Z"/>
+        <path fill="#0a0d1c" d="M183 181l-5-13 9 3-2-13 10 7 5-12 6 11 10-6-1 12 9-1-6 11c0 13-7 21-16 21s-18-8-19-20Z"/>
+        <path fill="none" stroke="#6fa8ff" stroke-width="2" stroke-linecap="round" d="M167 224c2-12 9-19 20-22M162 256l5-31M157 304l12-43M234 224c-2-12-9-19-20-22"/>
+        <path fill="#1c2450" d="M199 206h3l5 88-7 6-6-6Z"/>
+        <path fill="#0a0d1c" d="m236 250 8 4-4 9-8-3Z"/><path fill="#e9f3ff" d="m241 262 5-2 31 62-3 7-6-5Z"/><path stroke="#0a0d1c" stroke-width="4" stroke-linecap="round" d="m233 267 18-9"/></g></svg>`;
+  }
+  document.querySelectorAll('.portal').forEach((caja, n) => { caja.innerHTML = portal(n); });
+
+  // Calendario, con la semana empezando en lunes
+  let mes = new Date(anio, hoy.getMonth(), 1);
+  function calendario() {
+    const nombre = mes.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+    $('mes').textContent = nombre[0].toUpperCase() + nombre.slice(1);
+    const inicio = new Date(mes); inicio.setDate(1 - (mes.getDay() + 6) % 7);
+    const celdas = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l) => el('span', 'letra', l));
+    for (let k = 0; k < 42; k++) {
+      const d = new Date(inicio); d.setDate(inicio.getDate() + k);
+      const c = el('span', d.getMonth() !== mes.getMonth() ? 'otro' : d.toDateString() === hoy.toDateString() ? 'hoy' : '', String(d.getDate()));
+      if (c.className === 'hoy') c.setAttribute('aria-current', 'date');
+      celdas.push(c);
+    }
+    $('dias').replaceChildren(...celdas);
+  }
+  $('antes').addEventListener('click', () => { mes.setMonth(mes.getMonth() - 1); calendario(); });
+  $('despues').addEventListener('click', () => { mes.setMonth(mes.getMonth() + 1); calendario(); });
+
+  // Secciones
+  const PRONTO = {
+    vision: `Aquí irán las imágenes y frases de lo que quieres para ${meta}. Es lo siguiente que construimos.`,
+    prioridades: 'Aquí ordenarás qué va antes y qué puede esperar. Se desbloquea después del vision board.',
+    propositos: `Aquí irá lo que quieres cumplir en ${meta}. Se desbloquea después de las prioridades.`,
+    dia: 'Aquí verás el resumen de cada jornada. Es la última misión de esta lista.',
+  };
+  function ir(vista) {
+    document.querySelectorAll('[data-en]').forEach((s) => { s.hidden = !s.dataset.en.split(' ').includes(vista); });
+    document.querySelectorAll('nav [data-ir]').forEach((b) => {
+      if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
+      else b.removeAttribute('aria-current');
+    });
+    if (PRONTO[vista]) {
+      $('pronto-icono').setAttribute('href', `#i-${vista}`);
+      $('pronto-titulo').textContent = $('titulo').textContent;
+      $('pronto-texto').textContent = PRONTO[vista];
+    }
+    scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
 
   // Entrada
   function avisar(id, texto, error = false) { $(id).textContent = texto; $(id).classList.toggle('error', error); }
@@ -46,9 +118,9 @@
     if ($('ficha').open) $('ficha').close();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
-    $('hub').hidden = $('menu').hidden = true;
+    $('hub').hidden = true;
     $('puerta').hidden = false;
-    $('hola').textContent = 'Hola';
+    $('hola').textContent = '';
     const autorizado = Boolean(localStorage.getItem(DISPOSITIVO));
     $('entrada').hidden = !autorizado;
     $('vincular').hidden = autorizado;
@@ -115,7 +187,7 @@
     $('hola').textContent = `Hola ${datos.nombre}, ¿qué tal estás?`;
     $('vacio').hidden = proyectos.length > 0;
     $('proyectos').replaceChildren(...proyectos.map((p) => {
-      const li = el('li', p.color === 'sol' ? 'sol-c' : p.color);
+      const li = el('li', p.color);
       const editar = el('button', '', 'Editar');
       editar.setAttribute('aria-label', `Editar ${p.nombre}`);
       editar.addEventListener('click', () => abrirFicha(p));
@@ -125,16 +197,16 @@
         abrir.href = p.enlace; abrir.target = '_blank'; abrir.rel = 'noopener noreferrer';
         abrir.setAttribute('aria-label', `Abrir ${p.nombre}`);
       }
-      li.append(el('h3', '', p.nombre), el('p', '', p.detalle), abrir, editar);
+      li.append(el('span', 'inicial', p.nombre[0].toUpperCase()), el('h3', '', p.nombre), el('p', '', p.detalle), abrir, editar);
       return li;
     }));
   }
   async function abrir() {
     pintar(await pedir('GET', '/hub'));
     $('puerta').hidden = true;
-    $('hub').hidden = $('menu').hidden = false;
+    $('hub').hidden = false;
     document.body.classList.remove('fuera');
-    scrollTo(0, 0);
+    ir('inicio');
   }
   function caducada(e) {
     if (e.status !== 401) return false;
@@ -204,6 +276,7 @@
     try { await abrir(); }
     catch (e) { if (!caducada(e)) mostrarPuerta('No consigo conectar con el servidor. Prueba otra vez en un momento.', true); }
   }
+  calendario();
   addEventListener('hashchange', arrancar);
   arrancar();
 }
