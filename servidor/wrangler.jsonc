@@ -5,7 +5,7 @@
   "workers_dev": true,
   "preview_urls": false,
   // Única web que puede hablar con este servidor desde un navegador.
-  "vars": { "ORIGEN": "https://joanlluismudarra.github.io" },
+  "vars": { "ORIGEN": "https://joanlluismudarra.github.io", "WILDPHONE_SERVIDOR": "wss://wild-phone.onrender.com" },
   "triggers": { "crons": ["0 3 * * *"] },
   "durable_objects": { "bindings": [{ "name": "CAJA", "class_name": "Caja" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Caja"] }]

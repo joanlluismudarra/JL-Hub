@@ -1,0 +1,13 @@
+@font-face{font-family:Poppins;src:url(poppins.ttf);font-weight:800;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:#04305f}
+/* Omple la pantalla, però sense deformar-se en un mòbil dret o en un monitor molt ample. */
+#unity-canvas{position:fixed;inset:0;margin:auto;width:min(100vw,220vh);height:min(100vh,66vw);outline:0}
+#porta{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;text-align:center;background:url(pattern.png) center/260px,linear-gradient(#0068c4,#008fd0 45%,#00b9d8);color:#fff;font:800 18px/1.4 Poppins,system-ui,sans-serif}
+#porta img{width:min(70vw,340px);max-height:42vh;object-fit:contain}
+#porta p{margin:0;max-width:34ch;text-wrap:balance}
+progress{width:min(70vw,340px);height:12px;accent-color:#00e676}
+button{font:inherit;font-size:24px;min-height:64px;padding:0 44px;border:0;border-radius:20px;background:#00e676;color:#04305f;cursor:pointer}
+button:hover{background:#5cf0a6}
+a{color:inherit;font-size:15px;padding:10px 14px}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}

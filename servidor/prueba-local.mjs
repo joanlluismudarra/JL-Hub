@@ -15,6 +15,7 @@ const malo = String((Number(bueno) + 1) % 1e6).padStart(6, '0');
 assert.equal((await p('GET', '/hub')).s, 401); ok('sin sesión no hay datos');
 assert.equal((await p('GET', '/hub', { sesion: 'x'.repeat(64) })).s, 401); ok('sesión inventada, rechazada');
 assert.equal((await p('GET', '/hub', { origen: 'https://otra.example' })).s, 403); ok('otra web, rechazada');
+assert.equal((await p('GET', '/wildphone')).s, 401); ok('clau de Wild Phone, només amb sessió');
 assert.equal((await entra(bueno, 'otro')).s, 403); ok('código bueno sin dispositivo autorizado, rechazado');
 const r = await entra(bueno); assert.equal(r.s, 200); ok('código bueno, entra');
 assert.equal((await entra(bueno)).s, 401); ok('el mismo código no sirve dos veces');

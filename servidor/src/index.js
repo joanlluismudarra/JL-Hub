@@ -430,6 +430,11 @@ export default {
     if (!sesion || !(await caja.valida(sesion))) return responder({ error: 'sesion' }, 401);
 
     if (ruta === 'GET /hub') return responder(await caja.hub());
+    // La pantalla de Wild Phone (docs/wildphone) necessita la clau de màquina per obrir sales.
+    if (ruta === 'GET /wildphone') {
+      if (!env.WILDPHONE_CLAU) return responder({ error: 'sin-configurar' }, 503);
+      return responder({ clau: env.WILDPHONE_CLAU, servidor: env.WILDPHONE_SERVIDOR });
+    }
     if (ruta === 'POST /salir') { await caja.salir(sesion); return responder({ ok: true }); }
 
     const [, metodo, id] = ruta.match(/^(PUT|DELETE) \/proyectos\/([0-9a-f-]{36})$/) ?? [];

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' blob: data: https://hub.jlhub98.workers.dev https://wild-phone.onrender.com wss://wild-phone.onrender.com http://localhost:8787 ws://localhost:8095; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="servidor" content="https://hub.jlhub98.workers.dev">
+<title>Wild Phone</title>
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="joc.css?v=1">
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1" aria-label="Wild Phone"></canvas>
+<main id="porta">
+  <img src="logo.png" alt="Wild Phone">
+  <progress id="barra" max="1" value="0" aria-label="Càrrega del joc"></progress>
+  <p id="text" role="status">Carregant el joc…</p>
+  <button id="comenca" hidden>Comença</button>
+  <a id="hub" href="../">Torna al hub</a>
+</main>
+<script src="joc.js?v=5f36744e59"></script>
+</body>
+</html>

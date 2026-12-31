@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "test": "node --test",
+    "wildphone": "node wildphone.mjs",
     "publicar": "node publicar.mjs",
     "ergon": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ergon.mjs"
   },
