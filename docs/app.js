@@ -6,7 +6,7 @@
   let proyectos = [], editando = null, reloj;
 
   // Nadie puede incrustar el hub dentro de otra web para engañarte.
-  if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('Marco no permitido'); }
+  if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('Marc no permès'); }
 
   class Fallo extends Error { constructor(status, datos) { super(datos?.error ?? 'red'); this.status = status; this.datos = datos; } }
   async function pedir(metodo, ruta, cuerpo) {
@@ -29,12 +29,12 @@
   const anio = hoy.getFullYear();
   const meta = hoy.getMonth() >= 10 ? anio + 1 : anio;
   const dias = Math.round((Date.UTC(anio + 1, 0, 1) - Date.UTC(anio, hoy.getMonth(), hoy.getDate())) / 864e5);
-  const fecha = hoy.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+  const fecha = hoy.toLocaleDateString('ca-ES', { weekday: 'long', day: 'numeric', month: 'long' });
   const total = Math.round((Date.UTC(anio + 1, 0, 1) - Date.UTC(anio, 0, 1)) / 864e5);
   const dia = total - dias + 1;
-  $('fecha').textContent = `Hoy es ${fecha}.`;
+  $('fecha').textContent = `Avui és ${fecha}.`;
   $('dia-anio').textContent = dia;
-  $('de-anio').textContent = `de ${total} días. ${dias === 1 ? `Mañana empieza ${anio + 1}.` : `Quedan ${dias - 1} de ${anio}.`}`;
+  $('de-anio').textContent = `de ${total} dies. ${dias === 1 ? `Demà comença el ${anio + 1}.` : dias === 2 ? `Queda 1 dia del ${anio}.` : `Queden ${dias - 1} dies del ${anio}.`}`;
 
   // El portal es también el reloj del año: 12 meses por dentro, un trazo por día por fuera.
   function portal(n) {
@@ -48,7 +48,7 @@
       const a = m * 30 + 1.4, b = (m + 1) * 30 - 1.4;
       meses += `<path class="${m < hoy.getMonth() ? 'mes' : m === hoy.getMonth() ? 'mes ahora' : 'mes futuro'}" d="M${punto(166, a)}A166 166 0 0 1 ${punto(166, b)}"/>`;
     }
-    return `<svg viewBox="0 0 400 400" role="img" aria-label="Día ${dia} de ${total} del año">
+    return `<svg viewBox="0 0 400 400" role="img" aria-label="Dia ${dia} de ${total} de l’any">
       <defs><radialGradient id="luz${n}" cx=".5" cy=".56" r=".56"><stop offset="0" stop-color="#fff"/><stop offset=".32" stop-color="#cfe5ff"/><stop offset=".66" stop-color="#4d8dff"/><stop offset="1" stop-color="#1537c8"/></radialGradient>
       <clipPath id="disco${n}"><circle cx="200" cy="200" r="146"/></clipPath></defs>
       <path class="dia-si" d="${dias1}"/><path class="dia-no" d="${dias2}"/>${meses}
@@ -70,10 +70,10 @@
   // Calendario, con la semana empezando en lunes
   let mes = new Date(anio, hoy.getMonth(), 1);
   function calendario() {
-    const nombre = mes.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }).replace(' de ', ' ');
+    const nombre = mes.toLocaleDateString('ca-ES', { month: 'long', year: 'numeric' }).replace(/ del? /, ' ');
     $('mes').textContent = nombre[0].toUpperCase() + nombre.slice(1);
     const inicio = new Date(mes); inicio.setDate(1 - (mes.getDay() + 6) % 7);
-    const celdas = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((l) => el('span', 'letra', l));
+    const celdas = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'].map((l) => el('span', 'letra', l));
     for (let k = 0; k < 42; k++) {
       const d = new Date(inicio); d.setDate(inicio.getDate() + k);
       const c = el('span', d.getMonth() !== mes.getMonth() ? 'otro' : d.toDateString() === hoy.toDateString() ? 'hoy' : '', String(d.getDate()));
@@ -87,10 +87,10 @@
 
   // Secciones
   const PRONTO = {
-    vision: `Aquí irán las imágenes y frases de lo que quieres para ${meta}. Es la siguiente misión después de tu plan.`,
-    prioridades: 'Aquí ordenarás qué va antes y qué puede esperar. Se desbloquea después del vision board.',
-    propositos: `Aquí irá lo que quieres cumplir en ${meta}. Se desbloquea después de las prioridades.`,
-    dia: 'Aquí verás el resumen de cada jornada. Es la última misión de esta lista.',
+    vision: `Aquí hi aniran les imatges i frases del que vols per al ${meta}. És la missió següent després del teu pla.`,
+    prioridades: 'Aquí ordenaràs què va primer i què pot esperar. Es desbloqueja després del vision board.',
+    propositos: `Aquí hi anirà el que vols complir el ${meta}. Es desbloqueja després de les prioritats.`,
+    dia: 'Aquí veuràs el resum de cada jornada. És l’última missió d’aquesta llista.',
   };
   function ir(vista) {
     document.querySelectorAll('[data-en]').forEach((s) => { s.hidden = !s.dataset.en.split(' ').includes(vista); });
@@ -138,16 +138,16 @@
     $('codigo').disabled = true;
     const pintar = () => {
       const s = Math.ceil((fin - Date.now()) / 1000);
-      if (s <= 0) return mostrarPuerta('Ya puedes volver a probar.');
-      avisar('aviso', `Demasiados intentos. Podrás probar en ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}.`, true);
+      if (s <= 0) return mostrarPuerta('Ja ho pots tornar a provar.');
+      avisar('aviso', `Massa intents. Ho podràs tornar a provar d’aquí a ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}.`, true);
     };
     clearInterval(reloj); reloj = setInterval(pintar, 1000); pintar();
   }
   async function entrar() {
     const campo = $('codigo');
     if (campo.disabled) return;
-    if (campo.value.length !== 6) return avisar('aviso', 'El código tiene 6 cifras.', true);
-    campo.disabled = true; avisar('aviso', 'Comprobando…');
+    if (campo.value.length !== 6) return avisar('aviso', 'El codi té 6 xifres.', true);
+    campo.disabled = true; avisar('aviso', 'Comprovant…');
     try {
       const r = await pedir('POST', '/entrar', { codigo: campo.value, dispositivo: localStorage.getItem(DISPOSITIVO) });
       localStorage.setItem(SESION, r.sesion);
@@ -157,12 +157,12 @@
       if (e.status === 429) { campo.value = ''; return bloquear(e.datos.bloqueado); }
       if (e.status === 403 && e.datos.error === 'dispositivo') {
         localStorage.removeItem(DISPOSITIVO); mostrarPuerta();
-        return avisar('aviso2', 'Este enlace de acceso ya no vale. Pega el más reciente.', true);
+        return avisar('aviso2', 'Aquest enllaç d’accés ja no val. Enganxa el més recent.', true);
       }
       const quedan = e.datos?.quedan;
       mostrarPuerta(quedan
-        ? `Ese código no es válido o ya se ha usado. Prueba con el siguiente. ${quedan === 1 ? 'Queda 1 intento' : `Quedan ${quedan} intentos`}.`
-        : 'No consigo conectar con el servidor. Prueba otra vez en un momento.', true);
+        ? `Aquest codi no és vàlid o ja s’ha fet servir. Prova amb el següent. ${quedan === 1 ? 'Queda 1 intent' : `Queden ${quedan} intents`}.`
+        : 'No puc connectar amb el servidor. Torna-ho a provar d’aquí a un moment.', true);
       campo.classList.add('mal');
     }
   }
@@ -176,8 +176,8 @@
     e.preventDefault();
     const ok = guardarDispositivo($('enlace-dispositivo').value);
     $('enlace-dispositivo').value = '';
-    if (ok) mostrarPuerta('Dispositivo guardado. Ahora escribe tu código.');
-    else avisar('aviso2', 'Ese no es el enlace de acceso. Tiene que incluir “#dispositivo=”.', true);
+    if (ok) mostrarPuerta('Dispositiu desat. Ara escriu el teu codi.');
+    else avisar('aviso2', 'Aquest no és l’enllaç d’accés. Ha d’incloure «#dispositivo=».', true);
   });
 
   // Hub
@@ -189,18 +189,18 @@
   }
   function pintar(datos) {
     proyectos = datos.proyectos;
-    $('hola').textContent = `Hola ${datos.nombre}, ¿qué tal estás?`;
+    $('hola').textContent = `Hola ${datos.nombre}, com estàs?`;
     $('vacio').hidden = proyectos.length > 0;
     $('proyectos').replaceChildren(...proyectos.map((p) => {
       const li = el('li', p.color);
-      const editar = el('button', '', 'Editar');
-      editar.setAttribute('aria-label', `Editar ${p.nombre}`);
+      const editar = el('button', '', 'Edita');
+      editar.setAttribute('aria-label', `Edita ${p.nombre}`);
       editar.addEventListener('click', () => abrirFicha(p));
-      let abrir = el('span', 'abrir', 'Sin enlace todavía');
+      let abrir = el('span', 'abrir', 'Encara sense enllaç');
       if (/^https?:\/\//i.test(p.enlace)) {
-        abrir = el('a', 'abrir', 'Abrir');
+        abrir = el('a', 'abrir', 'Obre');
         abrir.href = p.enlace; abrir.target = '_blank'; abrir.rel = 'noopener noreferrer';
-        abrir.setAttribute('aria-label', `Abrir ${p.nombre}`);
+        abrir.setAttribute('aria-label', `Obre ${p.nombre}`);
       }
       li.append(el('span', 'inicial', p.nombre[0].toUpperCase()), el('h3', '', p.nombre), el('p', '', p.detalle), abrir, editar);
       return li;
@@ -218,7 +218,7 @@
   function caducada(e) {
     if (e.status !== 401) return false;
     localStorage.removeItem(SESION);
-    mostrarPuerta('Tu sesión ha terminado. Escribe un código nuevo.');
+    mostrarPuerta('La sessió s’ha acabat. Escriu un codi nou.');
     return true;
   }
   let temporizador;
@@ -229,22 +229,22 @@
   $('salir').addEventListener('click', async () => {
     try { await pedir('POST', '/salir'); } catch { /* la sesión caduca sola */ }
     localStorage.removeItem(SESION);
-    mostrarPuerta('Has salido.');
+    mostrarPuerta('Has sortit.');
   });
   $('autorizar').addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(`${location.origin}${location.pathname}#dispositivo=${localStorage.getItem(DISPOSITIVO)}`);
-      nota('Enlace copiado. Ábrelo solo en un dispositivo tuyo.');
-    } catch { nota('No he podido copiar el enlace. Usa el que guardaste.'); }
+      nota('Enllaç copiat. Obre’l només en un dispositiu teu.');
+    } catch { nota('No he pogut copiar l’enllaç. Fes servir el que vas desar.'); }
   });
 
   // Ficha de proyecto
   function abrirFicha(p) {
     editando = p?.id ?? null;
-    $('ficha-titulo').textContent = p ? 'Editar proyecto' : 'Nuevo proyecto';
+    $('ficha-titulo').textContent = p ? 'Edita el projecte' : 'Projecte nou';
     $('p-nombre').value = p?.nombre ?? ''; $('p-detalle').value = p?.detalle ?? ''; $('p-enlace').value = p?.enlace ?? '';
     document.querySelector(`[name=color][value=${p?.color ?? 'coral'}]`).checked = true;
-    $('borrar').hidden = !p; $('borrar').textContent = 'Borrar';
+    $('borrar').hidden = !p; $('borrar').textContent = 'Esborra';
     $('ficha-aviso').textContent = '';
     $('ficha').showModal(); $('p-nombre').focus();
   }
@@ -254,20 +254,20 @@
     try { pintar(await pedir(metodo, `/proyectos/${id}`, cuerpo)); $('ficha').close(); }
     catch (e) {
       if (!caducada(e)) $('ficha-aviso').textContent = e.status === 400
-        ? 'Revisa el enlace: tiene que empezar por https://' : 'No se ha guardado. Comprueba la conexión y vuelve a probar.';
+        ? 'Revisa l’enllaç: ha de començar per https://' : 'No s’ha desat. Comprova la connexió i torna-ho a provar.';
     } finally { botones.forEach((b) => { b.disabled = false; }); }
   }
   $('nuevo').addEventListener('click', () => abrirFicha());
   $('cancelar').addEventListener('click', () => $('ficha').close());
   $('borrar').addEventListener('click', () => {
-    if ($('borrar').textContent === 'Borrar') { $('borrar').textContent = 'Sí, borrar'; return; }
+    if ($('borrar').textContent === 'Esborra') { $('borrar').textContent = 'Sí, esborra'; return; }
     cambiar('DELETE', editando);
   });
   $('ficha-form').addEventListener('submit', (e) => {
     e.preventDefault();
     const nombre = $('p-nombre').value.trim();
     let enlace = $('p-enlace').value.trim();
-    if (!nombre) { $('ficha-aviso').textContent = 'Ponle un nombre al proyecto.'; return; }
+    if (!nombre) { $('ficha-aviso').textContent = 'Posa un nom al projecte.'; return; }
     if (enlace && !/^[a-z][a-z\d+.-]*:/i.test(enlace)) enlace = `https://${enlace}`;
     cambiar('PUT', editando ?? crypto.randomUUID(), { nombre, detalle: $('p-detalle').value, enlace,
       color: document.querySelector('[name=color]:checked').value });
@@ -281,7 +281,7 @@
     }
     if (!localStorage.getItem(SESION)) return mostrarPuerta();
     try { await abrir(); }
-    catch (e) { if (!caducada(e)) mostrarPuerta('No consigo conectar con el servidor. Prueba otra vez en un momento.', true); }
+    catch (e) { if (!caducada(e)) mostrarPuerta('No puc connectar amb el servidor. Torna-ho a provar d’aquí a un moment.', true); }
   }
   calendario();
   addEventListener('hashchange', arrancar);

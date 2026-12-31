@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es">
+<html lang="ca">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -11,7 +11,7 @@
 <title>Hub</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="fuentes/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=3">
+<link rel="stylesheet" href="estilo.css?v=4">
 </head>
 <body class="fuera">
 <svg hidden><symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.300 4v16M14.700 4v16M4 9.300h16M4 14.700h16"/></symbol><symbol id="i-hecho" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-vision" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.500"/></symbol><symbol id="i-prioridades" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol><symbol id="i-propositos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol><symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol><symbol id="i-proyectos" viewBox="0 0 24 24"><path d="m12 3 8.500 4.500L12 12 3.500 7.500ZM3.500 12 12 16.500 20.500 12M3.500 16.500 12 21l8.500-4.500"/></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></symbol><symbol id="i-vitalidad" viewBox="0 0 24 24"><path d="M12 8c-2-2.500-7-2-7 3.500C5 16 8.500 21 12 19.500 15.500 21 19 16 19 11.500 19 6 14 5.500 12 8ZM12 8c0-2 1-4 3.500-5"/></symbol><symbol id="i-inteligencia" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2ZM12 6v14"/></symbol><symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol></svg>
@@ -21,28 +21,28 @@
   <div class="acceso">
     <h1>Hola</h1>
     <form id="entrada" novalidate>
-      <label for="codigo">Código de Google Authenticator</label>
+      <label for="codigo">Codi de Google Authenticator</label>
       <input id="codigo" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" aria-describedby="aviso">
       <p id="aviso" role="status"></p>
     </form>
     <form id="vincular" hidden novalidate>
-      <label for="enlace-dispositivo">Este dispositivo aún no está autorizado</label>
-      <input id="enlace-dispositivo" type="password" autocomplete="off" placeholder="Pega aquí tu enlace de acceso" aria-describedby="aviso2">
-      <button class="fuerte">Autorizar</button>
-      <p id="aviso2" role="status">Solo hace falta una vez. Después te bastará con el código.</p>
+      <label for="enlace-dispositivo">Aquest dispositiu encara no està autoritzat</label>
+      <input id="enlace-dispositivo" type="password" autocomplete="off" placeholder="Enganxa aquí el teu enllaç d’accés" aria-describedby="aviso2">
+      <button class="fuerte">Autoritza</button>
+      <p id="aviso2" role="status">Només cal fer-ho una vegada. Després en tindràs prou amb el codi.</p>
     </form>
   </div>
 </section>
 
 <div id="hub" hidden>
-  <nav aria-label="Secciones">
+  <nav aria-label="Seccions">
     <div class="marca"><img src="icono.svg" alt="" width="40" height="40"><b>Hub</b></div>
-    <button data-ir="inicio" aria-label="Inicio"><svg class="i" aria-hidden="true"><use href="#i-inicio"/></svg><span>Inicio</span></button><button data-ir="plan" aria-label="Plan 2027"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span>Plan 2027</span></button><button data-ir="vision" aria-label="Vision board"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span>Vision board</span></button><button data-ir="prioridades" aria-label="Prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span>Prioridades</span></button><button data-ir="propositos" aria-label="Propósitos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span>Propósitos</span></button><button data-ir="dia" aria-label="Mi día a día"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span>Mi día a día</span></button><button data-ir="proyectos" aria-label="Proyectos"><svg class="i" aria-hidden="true"><use href="#i-proyectos"/></svg><span>Proyectos</span></button>
+    <button data-ir="inicio" aria-label="Inici"><svg class="i" aria-hidden="true"><use href="#i-inicio"/></svg><span>Inici</span></button><button data-ir="plan" aria-label="Pla 2027"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span>Pla 2027</span></button><button data-ir="vision" aria-label="Vision board"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span>Vision board</span></button><button data-ir="prioridades" aria-label="Prioritats"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span>Prioritats</span></button><button data-ir="propositos" aria-label="Propòsits"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span>Propòsits</span></button><button data-ir="dia" aria-label="El meu dia a dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span>El meu dia a dia</span></button><button data-ir="proyectos" aria-label="Projectes"><svg class="i" aria-hidden="true"><use href="#i-proyectos"/></svg><span>Projectes</span></button>
   </nav>
   <main>
     <header class="arriba">
-      <h1 id="titulo">Inicio</h1>
-      <div><button id="autorizar">Añadir dispositivo</button><button id="salir">Salir</button></div>
+      <h1 id="titulo">Inici</h1>
+      <div><button id="autorizar">Afegeix un dispositiu</button><button id="salir">Surt</button></div>
     </header>
 
     <div class="rejilla">
@@ -53,30 +53,30 @@
       </section>
 
       <section class="panel calendario" data-en="inicio" aria-labelledby="mes">
-        <div class="cabecera"><h2 id="mes"></h2><div><button id="antes" class="redondo" aria-label="Mes anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><button id="despues" class="redondo" aria-label="Mes siguiente"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div></div>
+        <div class="cabecera"><h2 id="mes"></h2><div><button id="antes" class="redondo" aria-label="Mes anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><button id="despues" class="redondo" aria-label="Mes següent"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div></div>
         <div id="dias"></div>
       </section>
 
       <section class="panel sistema" data-en="inicio">
-        <h2>Misiones</h2>
-        <ul><li><button data-ir="plan"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span><b>Plan 2027</b><small id="mision-plan">En marcha</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="vision"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span><b>Vision board</b><small>Siguiente</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span><b>Prioridades</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="propositos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span><b>Propósitos</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span><b>Mi día a día</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li></ul>
+        <h2>Missions</h2>
+        <ul><li><button data-ir="plan"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span><b>Pla 2027</b><small id="mision-plan">En marxa</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="vision"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span><b>Vision board</b><small>Següent</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span><b>Prioritats</b><small>Bloquejada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="propositos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span><b>Propòsits</b><small>Bloquejada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span><b>El meu dia a dia</b><small>Bloquejada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li></ul>
       </section>
 
       <section class="panel personaje" data-en="inicio">
-        <h2>Tu personaje</h2>
-        <ul><li class="fuerza"><svg class="i" aria-hidden="true"><use href="#i-fuerza"/></svg><div><b>Fuerza</b><small>Deporte</small></div><i class="barra"></i><small>Sin datos todavía</small></li><li class="vitalidad"><svg class="i" aria-hidden="true"><use href="#i-vitalidad"/></svg><div><b>Vitalidad</b><small>Nutrición</small></div><i class="barra"></i><small>Sin datos todavía</small></li><li class="inteligencia"><svg class="i" aria-hidden="true"><use href="#i-inteligencia"/></svg><div><b>Inteligencia</b><small>Lectura</small></div><i class="barra"></i><small>Sin datos todavía</small></li></ul>
+        <h2>El teu personatge</h2>
+        <ul><li class="fuerza"><svg class="i" aria-hidden="true"><use href="#i-fuerza"/></svg><div><b>Força</b><small>Esport</small></div><i class="barra"></i><small>Encara sense dades</small></li><li class="vitalidad"><svg class="i" aria-hidden="true"><use href="#i-vitalidad"/></svg><div><b>Vitalitat</b><small>Nutrició</small></div><i class="barra"></i><small>Encara sense dades</small></li><li class="inteligencia"><svg class="i" aria-hidden="true"><use href="#i-inteligencia"/></svg><div><b>Intel·ligència</b><small>Lectura</small></div><i class="barra"></i><small>Encara sense dades</small></li></ul>
       </section>
 
       <section class="panel proyectos" data-en="inicio proyectos">
-        <div class="cabecera"><h2>Proyectos</h2><button id="nuevo" class="redondo" aria-label="Añadir proyecto"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg></button></div>
+        <div class="cabecera"><h2>Projectes</h2><button id="nuevo" class="redondo" aria-label="Afegeix un projecte"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg></button></div>
         <ul id="proyectos"></ul>
-        <p id="vacio" hidden>Aún no hay proyectos. Añade el primero y lo tendrás aquí desde cualquier sitio.</p>
+        <p id="vacio" hidden>Encara no hi ha projectes. Afegeix-hi el primer i el tindràs aquí des de qualsevol lloc.</p>
       </section>
 
-      <section class="plan" data-en="plan" aria-label="Plan 2027">
+      <section class="plan" data-en="plan" aria-label="Pla 2027">
         <div class="zona" hidden id="zona">
-          <button id="volver">Todas las áreas</button>
-          <div><button id="zona-antes" class="redondo" aria-label="Área anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><button id="zona-despues" class="redondo" aria-label="Área siguiente"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div>
+          <button id="volver">Totes les àrees</button>
+          <div><button id="zona-antes" class="redondo" aria-label="Àrea anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><button id="zona-despues" class="redondo" aria-label="Àrea següent"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div>
         </div>
         <div id="mandala"></div>
       </section>
@@ -92,34 +92,34 @@
 
 <dialog id="ficha" aria-labelledby="ficha-titulo">
   <form id="ficha-form" novalidate>
-    <h2 id="ficha-titulo">Nuevo proyecto</h2>
-    <label for="p-nombre">Nombre</label><input id="p-nombre" maxlength="60" autocomplete="off">
-    <label for="p-detalle">Descripción</label><input id="p-detalle" maxlength="140" autocomplete="off">
-    <label for="p-enlace">Enlace (si ya tiene web)</label><input id="p-enlace" type="url" maxlength="500" placeholder="https://" autocomplete="off">
+    <h2 id="ficha-titulo">Projecte nou</h2>
+    <label for="p-nombre">Nom</label><input id="p-nombre" maxlength="60" autocomplete="off">
+    <label for="p-detalle">Descripció</label><input id="p-detalle" maxlength="140" autocomplete="off">
+    <label for="p-enlace">Enllaç (si ja té web)</label><input id="p-enlace" type="url" maxlength="500" placeholder="https://" autocomplete="off">
     <fieldset><legend>Color</legend>
-      <label><input type="radio" name="color" value="coral" checked><span class="coral"></span>Rojo</label>
-      <label><input type="radio" name="color" value="sol"><span class="sol"></span>Amarillo</label>
-      <label><input type="radio" name="color" value="espuma"><span class="espuma"></span>Azul</label>
+      <label><input type="radio" name="color" value="coral" checked><span class="coral"></span>Vermell</label>
+      <label><input type="radio" name="color" value="sol"><span class="sol"></span>Groc</label>
+      <label><input type="radio" name="color" value="espuma"><span class="espuma"></span>Blau</label>
       <label><input type="radio" name="color" value="arena"><span class="arena"></span>Lila</label>
     </fieldset>
     <p id="ficha-aviso" role="alert"></p>
-    <div class="acciones"><button type="button" id="borrar">Borrar</button><button type="button" id="cancelar">Cancelar</button><button class="fuerte">Guardar</button></div>
+    <div class="acciones"><button type="button" id="borrar">Esborra</button><button type="button" id="cancelar">Cancel·la</button><button class="fuerte">Desa</button></div>
   </form>
 </dialog>
 <dialog id="casilla" aria-labelledby="casilla-titulo">
   <form id="casilla-form" novalidate>
     <h2 id="casilla-titulo"></h2>
-    <div id="casilla-texto"><label for="c-texto">Texto</label><textarea id="c-texto" maxlength="80" rows="2"></textarea></div>
-    <div class="foto"><img id="c-vista" alt="Foto elegida" hidden>
-      <label class="elegir" for="c-foto" id="c-elegir">Añadir foto</label><input id="c-foto" type="file" accept="image/*">
-      <button type="button" id="c-quitar">Quitar foto</button></div>
-    <label class="logro" id="c-logro"><input type="checkbox" id="c-hecho">Conseguido</label>
+    <div id="casilla-texto"><label for="c-texto">Text</label><textarea id="c-texto" maxlength="80" rows="2"></textarea></div>
+    <div class="foto"><img id="c-vista" alt="Foto triada" hidden>
+      <label class="elegir" for="c-foto" id="c-elegir">Afegeix una foto</label><input id="c-foto" type="file" accept="image/*">
+      <button type="button" id="c-quitar">Treu la foto</button></div>
+    <label class="logro" id="c-logro"><input type="checkbox" id="c-hecho">Aconseguit</label>
     <p id="casilla-aviso" role="alert"></p>
-    <div class="acciones"><button type="button" id="c-cancelar">Cancelar</button><button type="button" id="c-seguir">Guardar y seguir</button><button class="fuerte">Guardar</button></div>
+    <div class="acciones"><button type="button" id="c-cancelar">Cancel·la</button><button type="button" id="c-seguir">Desa i continua</button><button class="fuerte">Desa</button></div>
   </form>
 </dialog>
-<noscript>Esta página necesita JavaScript.</noscript>
-<script src="plan.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<noscript>Aquesta pàgina necessita JavaScript.</noscript>
+<script src="plan.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

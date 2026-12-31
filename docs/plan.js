@@ -2,7 +2,7 @@
 // En PC se ve entero. En el móvil se ve el mapa de áreas y, al tocar una, se abre en grande.
 function crearPlan({ pedir, caducada }) {
   const $ = (id) => document.getElementById(id);
-  const AREAS = ['Hábitos', 'Metas', 'Habilidades', 'Menos de esto', 'Experiencias', 'Salud', 'Relaciones', 'Finanzas'];
+  const AREAS = ['Hàbits', 'Metes', 'Habilitats', 'Menys d’això', 'Experiències', 'Salut', 'Relacions', 'Finances'];
   const ORDEN = [1, 2, 3, 4, 0, 5, 6, 7, 8]; // el nombre del área va en medio
   const caja = $('mandala'), dialogo = $('casilla');
   const urls = new Map(); // foto ya descargada: id -> { version, url }
@@ -69,15 +69,15 @@ function crearPlan({ pedir, caducada }) {
       const t = crear('span', 'lema');
       t.append(crear('b', '', '2027'), crear('b', '', nombre), crear('small', '', `${contar(hecha)} de 64`));
       n.replaceChildren(...partes, anillo(), t);
-      n.setAttribute('aria-label', `2027 ${nombre}. ${contar(hecha)} de 64 casillas conseguidas. Cambiar foto`);
+      n.setAttribute('aria-label', `2027 ${nombre}. ${contar(hecha)} de 64 caselles aconseguides. Canvia la foto`);
       return;
     }
     const [a, c] = id.split('-').map(Number);
     if (c === 0) {
       const si = contar(hecha, a), escritas = contar(llena, a);
-      const cuenta = crear('small', 'progreso', escritas ? `${si} de ${escritas}` : 'Vacía');
+      const cuenta = crear('small', 'progreso', escritas ? `${si} de ${escritas}` : 'Buida');
       n.replaceChildren(...partes, crear('span', 'texto', area(a)), cuenta);
-      n.setAttribute('aria-label', `Área ${area(a)}, ${escritas ? `${si} de ${escritas} conseguidas` : 'vacía'}`);
+      n.setAttribute('aria-label', `Àrea ${area(a)}, ${escritas ? `${si} de ${escritas} aconseguides` : 'buida'}`);
     } else {
       const texto = textos.get(id)?.texto ?? '';
       n.classList.toggle('vacia', !llena(id));
@@ -87,7 +87,7 @@ function crearPlan({ pedir, caducada }) {
       if (!llena(id)) partes.push(icono('mas'));
       if (hecha(id)) { const m = crear('span', 'marca-hecha'); m.append(icono('hecho')); partes.push(m); }
       n.replaceChildren(...partes);
-      n.setAttribute('aria-label', `${area(a)}, casilla ${c}: ${texto || (llena(id) ? 'foto' : 'vacía')}${hecha(id) ? ', conseguida' : ''}`);
+      n.setAttribute('aria-label', `${area(a)}, casella ${c}: ${texto || (llena(id) ? 'foto' : 'buida')}${hecha(id) ? ', aconseguida' : ''}`);
     }
     const largo = (c ? textos.get(id)?.texto ?? '' : area(a));
     const palabra = Math.max(...largo.split(/\s+/).map((w) => w.length));
@@ -96,7 +96,7 @@ function crearPlan({ pedir, caducada }) {
   function pintar() {
     nodos.forEach((_, id) => pintarCasilla(id));
     const n = contar(llena);
-    $('mision-plan').textContent = n ? `${n} de 64 casillas escritas` : 'Empieza a rellenarlo';
+    $('mision-plan').textContent = n ? `${n} de 64 caselles escrites` : 'Comença a omplir-lo';
   }
 
   // Las fotos son privadas: se piden con la sesión, no con una dirección pública.
@@ -151,13 +151,13 @@ function crearPlan({ pedir, caducada }) {
     $('c-vista').hidden = !url;
     if (url) $('c-vista').src = url; else $('c-vista').removeAttribute('src');
     const hay = nueva !== 'quitar' && (nueva || fotos.has(actual));
-    $('c-elegir').textContent = hay ? 'Cambiar foto' : 'Añadir foto';
+    $('c-elegir').textContent = hay ? 'Canvia la foto' : 'Afegeix una foto';
     $('c-quitar').hidden = !hay;
   }
   function editar(id) {
     actual = id; nueva = null; soltarVista();
     const [a, c] = id.split('-').map(Number), centrada = id === 'centro';
-    $('casilla-titulo').textContent = centrada ? `2027 ${nombre}` : c ? area(a) : 'Nombre del área';
+    $('casilla-titulo').textContent = centrada ? `2027 ${nombre}` : c ? area(a) : 'Nom de l’àrea';
     $('casilla-texto').hidden = centrada;
     $('c-texto').value = centrada ? '' : c ? textos.get(id)?.texto ?? '' : area(a);
     $('c-logro').hidden = $('c-seguir').hidden = centrada || !c;
@@ -189,7 +189,7 @@ function crearPlan({ pedir, caducada }) {
       const datos = await preparar(archivo);
       if (para !== actual || !dialogo.open) return;
       soltarVista(); nueva = datos; vista = URL.createObjectURL(datos); mostrarFoto();
-    } catch { $('casilla-aviso').textContent = 'No puedo abrir esa foto. Prueba con un JPG o PNG.'; }
+    } catch { $('casilla-aviso').textContent = 'No puc obrir aquesta foto. Prova amb un JPG o PNG.'; }
   }
   $('c-foto').addEventListener('change', (e) => { if (e.target.files[0]) elegir(e.target.files[0]); });
   dialogo.addEventListener('paste', (e) => {
@@ -219,7 +219,7 @@ function crearPlan({ pedir, caducada }) {
         editar(`${b}-${c === 8 ? 1 : c + 1}`);
       } else dialogo.close();
     } catch (e) {
-      if (!caducada(e)) $('casilla-aviso').textContent = 'No se ha guardado. Comprueba la conexión y vuelve a probar.';
+      if (!caducada(e)) $('casilla-aviso').textContent = 'No s’ha desat. Comprova la connexió i torna-ho a provar.';
     } finally { botones.forEach((b) => { b.disabled = false; }); }
   }
   $('casilla-form').addEventListener('submit', (e) => { e.preventDefault(); guardar(false); });
