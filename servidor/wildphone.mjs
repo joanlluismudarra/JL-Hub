@@ -1,7 +1,8 @@
 // Genera la versió web de Wild Phone i la deixa a docs/wildphone, a punt per publicar.
 //   npm run wildphone                    fa la build i la copia
 //   npm run wildphone -- --copia <dir>   només copia una build ja feta
-// Surt de la còpia "Wild Phone Web" (branca cap-d-any-web); abans, porta-hi els canvis del joc.
+// Surt de la còpia "Wild Phone Web" (el mateix repositori, sense la clau); abans, posa-la al dia amb main:
+//   git -C "../../Wild Phone Web" checkout --detach main
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
