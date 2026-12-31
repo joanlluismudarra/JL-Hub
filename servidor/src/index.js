@@ -113,6 +113,7 @@ export class Caja extends DurableObject {
       extres: this.sql.exec('SELECT id, mes, concepte, import, recurrent FROM extres ORDER BY mes, concepte').toArray(),
       rebut: Number(this.leer('economia_rebut') ?? 0), url: this.leer('economia_url') ?? '',
       connectat: this.leer('economia_script') === '1',
+      pis: Number(this.leer('economia_pis') ?? 0),
     };
   }
   rebreFull(dades, url, script) {
@@ -135,6 +136,8 @@ export class Caja extends DurableObject {
   desarExtra(id, e) {
     this.sql.exec('INSERT OR REPLACE INTO extres VALUES (?, ?, ?, ?, ?)', id, e.mes, e.concepte, e.import, e.recurrent ? 1 : 0);
   }
+  // Valor del pis: s'ensenya a part, no se suma al total.
+  posaPis(valor) { this.poner('economia_pis', valor); }
   treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
 
   ergon() {
@@ -388,6 +391,12 @@ export default {
     }
 
     if (ruta === 'GET /economia') return responder(await caja.economia());
+    if (ruta === 'PUT /economia/pis') {
+      const valor = (await cuerpo())?.valor;
+      if (typeof valor !== 'number' || !(valor >= 0 && valor <= 1e8)) return responder({ error: 'datos' }, 400);
+      await caja.posaPis(valor);
+      return responder(await caja.economia());
+    }
     if (ruta === 'POST /economia/clau') return responder({ clau: await caja.novaClau('economia') });
     if (ruta === 'POST /economia/full') return responder(...await rebre(peticion, caja, false));
     const [, accio, extra] = ruta.match(/^(PUT|DELETE) \/economia\/extres\/([0-9a-f-]{36})$/) ?? [];

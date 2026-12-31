@@ -176,6 +176,7 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     d.append(dada(`Total, ${mesAny(u.mes)}`, eur(u.total)));
     if (u.comparable) d.append(dada('Últim canvi', signe(u.canvi), u.canvi < 0));
     if (a?.mesos) d.append(dada(`Estalvi ${a.any}, sense la casa`, signe(a.sense), a.sense < 0));
+    if (dades.pis) d.append(dada('Pis, a part del total', eur(dades.pis)));
     c.replaceChildren(d, g);
   }
   function pinta() {
@@ -192,6 +193,8 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     if (!anys.includes(any)) any = anys.at(-1) ?? u.mes.slice(0, 4);
     $('eco-total').textContent = eur(u.total);
     $('eco-quan').textContent = `${mesAny(u.mes)[0].toUpperCase()}${mesAny(u.mes).slice(1)}${u.comparable ? ` · ${signe(u.canvi)} des ${de(r.mesos.at(-2).mes)}` : ''}`;
+    $('eco-pis-valor').textContent = dades.pis ? eur(dades.pis) : 'Afegeix';
+    $('eco-pis-text').textContent = dades.pis ? 'A part, no sumat al total' : 'Posa-hi quant val';
     $('eco-anys').replaceChildren(...anys.map((y) => { const b = el('button', '', y); b.setAttribute('aria-pressed', y === any); b.addEventListener('click', () => { any = y; pinta(); }); return b; }));
     document.querySelectorAll('#eco-mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
     resumAny(); comptes(); extres(); resumInici(); dibuixa();
@@ -221,6 +224,20 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     if (t.includes(',')) t = t.replace(/\./g, '').replace(',', '.'); else if (/^\d{1,3}(\.\d{3})+$/.test(t)) t = t.replace(/\./g, '');
     return /^\d+(\.\d+)?$/.test(t) ? Number(t) : NaN;
   }
+  $('eco-pis').addEventListener('click', () => {
+    $('pis-valor').value = dades.pis ? String(dades.pis).replace('.', ',') : ''; $('pis-avis').textContent = '';
+    $('pis').showModal(); $('pis-valor').focus();
+  });
+  $('pis-cancela').addEventListener('click', () => $('pis').close());
+  $('pis-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const valor = llegeixImport($('pis-valor').value), b = $('pis-form').querySelector('.fuerte');
+    if (!(valor >= 0 && valor <= 1e8)) { $('pis-avis').textContent = 'Escriu el valor, per exemple 200.000.'; return; }
+    b.disabled = true;
+    try { rep(await pedir('PUT', '/economia/pis', { valor })); $('pis').close(); }
+    catch (err) { if (!caducada(err)) $('pis-avis').textContent = 'No s’ha desat. Comprova la connexió i torna-ho a provar.'; }
+    finally { b.disabled = false; }
+  });
   $('extra-nova').addEventListener('click', () => obreExtra());
   $('extra-cancela').addEventListener('click', () => $('extra').close());
   $('extra-esborra').addEventListener('click', () => {
@@ -278,10 +295,10 @@ function envia() {
   return {
     rep, dibuixa,
     buida() {
-      for (const d of ['extra', 'connexio']) if ($(d).open) $(d).close();
-      dades = r = any = null; $('connexio-script').value = '';
+      for (const d of ['extra', 'connexio', 'pis']) if ($(d).open) $(d).close();
+      dades = r = any = null; $('connexio-script').value = $('pis-valor').value = '';
       for (const id of ['eco-linia', 'eco-barres', 'eco-taula', 'eco-comptes', 'eco-barra', 'eco-extres', 're-cos', 'eco-any-dades']) $(id).replaceChildren();
-      for (const id of ['eco-total', 'eco-quan', 'eco-any-xifra', 'eco-any-text', 'eco-any-nota', 'eco-estat']) $(id).textContent = '';
+      for (const id of ['eco-total', 'eco-quan', 'eco-any-xifra', 'eco-any-text', 'eco-any-nota', 'eco-estat', 'eco-pis-valor', 'eco-pis-text']) $(id).textContent = '';
       $('eco-full').removeAttribute('href');
     },
   };
