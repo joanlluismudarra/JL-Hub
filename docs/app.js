@@ -102,7 +102,7 @@
     let dins = false;
     $('full-mes').querySelectorAll('[data-ir]').forEach((b) => { if (b.dataset.ir === vista) { dins = true; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current'); });
     $('mes-seccions').classList.toggle('aqui', dins);
-    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa(); llistes.dibuixa(vista); visio.dibuixa(vista);
+    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa(); llistes.dibuixa(vista); visio.dibuixa(vista); idees.dibuixa(vista);
     scrollTo(0, 0);
   }
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
@@ -118,6 +118,7 @@
   const salut = crearSalut({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t) });
   const llistes = crearLlistes({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a) });
   const visio = crearVisio({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t) });
+  const idees = crearIdees({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a) });
   const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
   // Entrada
@@ -130,7 +131,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     for (const id of ['ficha', 'full-mes']) if ($(id).open) $(id).close();
-    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida(); calendari.buida(); llistes.buida(); visio.buida();
+    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida(); calendari.buida(); llistes.buida(); visio.buida(); idees.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -225,6 +226,7 @@
     calendari.obre();
     llistes.obre();
     visio.obre();
+    idees.obre();
     tasques.obre(); // a part: si Todoist va lent, el hub no s'espera
     $('puerta').hidden = true;
     $('hub').hidden = false;

@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers';
 import { verificar } from './totp.js';
 import { llegir } from './full.js';
 import { netejaCalendari } from './calendari-net.js';
+import { netejaIdea } from './idea.js';
 import { netejaErgon } from './ergon-net.js';
 import { ErrorTodoist, ID, activitat, arxiu, camps, client, estat, fetesDe } from './todoist.js';
 
@@ -11,6 +12,7 @@ const BLOQUEO = 15 * 60e3;
 const MAX_FULL = 1_000_000;
 const MAX_FOTO = 1_000_000;
 const MAX_VISIO = 1_900_000; // hi ha de cabre en una fila
+const MAX_IDEES = 5000;
 const MAX_CALENDARI = 1_500_000; // hi ha de cabre en una fila
 const COLORES = ['coral', 'sol', 'espuma', 'arena'];
 
@@ -42,6 +44,8 @@ export class Caja extends DurableObject {
           import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS fetes (
           id TEXT PRIMARY KEY, quan TEXT NOT NULL, text TEXT NOT NULL, projecte TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS idees (id TEXT PRIMARY KEY, titol TEXT NOT NULL, text TEXT NOT NULL, color TEXT NOT NULL,
+          fixada INTEGER NOT NULL, arxivada INTEGER NOT NULL, creada INTEGER NOT NULL, canviada INTEGER NOT NULL);
         CREATE TABLE IF NOT EXISTS visio (id TEXT PRIMARY KEY, dades BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS ergon_fotos (id TEXT PRIMARY KEY, dades BLOB NOT NULL);`);
       if (!this.leer('nombre') && env.SEMILLA) {
@@ -254,6 +258,20 @@ export class Caja extends DurableObject {
   ponerFoto(id, datos) {
     this.sql.exec('INSERT OR REPLACE INTO fotos VALUES (?, ?, ?)', id, crypto.randomUUID(), datos);
   }
+  // Idees: notes lliures, les més noves primer.
+  idees() {
+    return { idees: this.sql.exec('SELECT * FROM idees ORDER BY creada DESC, id').toArray()
+      .map((i) => ({ ...i, fixada: Boolean(i.fixada), arxivada: Boolean(i.arxivada) })) };
+  }
+  desaIdea(id, i) {
+    const nova = !this.sql.exec('SELECT 1 FROM idees WHERE id = ?', id).toArray().length, ara = Date.now();
+    if (nova && this.sql.exec('SELECT count(*) AS n FROM idees').one().n >= MAX_IDEES) return false;
+    this.sql.exec(`INSERT INTO idees VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO UPDATE SET titol = excluded.titol,
+      text = excluded.text, color = excluded.color, fixada = excluded.fixada, arxivada = excluded.arxivada, canviada = excluded.canviada`,
+    id, i.titol, i.text, i.color, i.fixada ? 1 : 0, i.arxivada ? 1 : 0, Math.min(i.creada ?? ara, ara), Math.min(i.canviada ?? ara, ara));
+    return true;
+  }
+  treuIdea(id) { this.sql.exec('DELETE FROM idees WHERE id = ?', id); }
   visio(id) { return this.sql.exec('SELECT dades FROM visio WHERE id = ?', id).toArray()[0]?.dades ?? null; }
   posaVisio(id, dades) { this.sql.exec('INSERT OR REPLACE INTO visio VALUES (?, ?)', id, dades); }
   quitarFoto(id) {
@@ -379,6 +397,17 @@ export default {
       const caja = env.CAJA.get(env.CAJA.idFromName('jl'));
       if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida('economia', clau))) return responder({ error: 'clau' }, 401);
       return responder(...await rebre(peticion, caja, true));
+    }
+    // Els xats de Claude apunten idees amb una clau pròpia, que no deixa llegir ni esborrar res.
+    if (peticion.method === 'POST' && new URL(peticion.url).pathname === '/idees/script') {
+      const clau = (peticion.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+      if (!env.IDEES_CLAU || !(await iguales(clau, env.IDEES_CLAU))) return responder({ error: 'clau' }, 401);
+      if (Number(peticion.headers.get('Content-Length') ?? 0) > MAX_FULL) return responder({ error: 'gran' }, 413);
+      const i = netejaIdea(await peticion.json().catch(() => null));
+      if (!i) return responder({ error: 'datos' }, 400);
+      const id = crypto.randomUUID();
+      const caja = env.CAJA.get(env.CAJA.idFromName('jl'));
+      return await caja.desaIdea(id, { ...i, arxivada: false, creada: undefined, canviada: undefined }) ? responder({ ok: true, id }) : responder({ error: 'ple' }, 409);
     }
     if (peticion.method === 'POST' && new URL(peticion.url).pathname === '/calendari/script') {
       const clau = (peticion.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
@@ -521,6 +550,14 @@ export default {
       }
     }
 
+    if (ruta === 'GET /idees') return responder(await caja.idees());
+    const [, verbI, idea] = ruta.match(/^(PUT|DELETE) \/idees\/([0-9a-f-]{36})$/) ?? [];
+    if (verbI === 'DELETE') { await caja.treuIdea(idea); return responder({ ok: true }); }
+    if (verbI === 'PUT') {
+      const i = netejaIdea(await cuerpo());
+      if (!i) return responder({ error: 'datos' }, 400);
+      return await caja.desaIdea(idea, i) ? responder({ ok: true }) : responder({ error: 'ple' }, 409);
+    }
     const [, verbV, quinaV] = ruta.match(/^(GET|PUT) \/visio\/(escriptori|mobil)$/) ?? [];
     if (verbV === 'GET') {
       const dades = await caja.visio(quinaV);

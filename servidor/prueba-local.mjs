@@ -40,6 +40,18 @@ assert.equal((await foto('GET', undefined, 'x')).status, 401); ok('foto sin sesi
 await foto('DELETE'); assert.equal((await casilla()).fotos.length, 0); ok('quita la foto');
 const files = [['', 'X'], ['Data', 'November/2026', '', 'December/2026', '', 'January/2027'], ['Total', 'Total Mes'], ['', 'RESUM'],
   ['Banc JL', '€1,000.50', '', '€1,200.00', '', ''], ['Banc PARELLA', '---', '', '€300', '', ''], ['Total', '€1,000.50']];
+const idC = crypto.randomUUID(), idea = { titol: ' Prova ', text: 'Una línia\nuna altra', color: 'groc', fixada: true, arxivada: false };
+assert.equal((await p('PUT', `/idees/${idC}`, { sesion, cuerpo: idea })).s, 200);
+let ids = (await p('GET', '/idees', { sesion })).d.idees; const creada = ids[0].creada;
+assert.deepEqual([ids[0].titol, ids[0].text, ids[0].fixada, ids[0].arxivada], ['Prova', idea.text, true, false]);
+await p('PUT', `/idees/${idC}`, { sesion, cuerpo: { ...idea, text: 'canvi', arxivada: true } });
+ids = (await p('GET', '/idees', { sesion })).d.idees; assert.deepEqual([ids.length, ids[0].text, ids[0].arxivada, ids[0].creada], [1, 'canvi', true, creada]); ok('idees: crea i canvia');
+assert.equal((await p('PUT', `/idees/${idC}`, { sesion, cuerpo: { titol: ' ', text: '' } })).s, 400); assert.equal((await p('GET', '/idees')).s, 401); ok('idees: ni buides ni sense sessió');
+const claude = async (clau, cos) => (await fetch(`${B}/idees/script`, { method: 'POST', headers: { Authorization: `Bearer ${clau}` }, body: JSON.stringify(cos) })).status;
+assert.equal(await claude('idees-de-prova', { text: 'Des d’un xat 💡' }), 200); assert.equal(await claude('dolenta', { text: 'x' }), 401); assert.equal(await claude('idees-de-prova', {}), 400);
+assert.equal((await p('GET', '/idees', { sesion: 'idees-de-prova' })).s, 401);
+ids = (await p('GET', '/idees', { sesion })).d.idees; assert.equal(ids[0].text, 'Des d’un xat 💡'); ok('idees: els xats hi escriuen, però no llegeixen');
+for (const i of ids) await p('DELETE', `/idees/${i.id}`, { sesion }); assert.equal((await p('GET', '/idees', { sesion })).d.idees.length, 0); ok('idees: esborra');
 const vis = (m, q, body, s = sesion) => fetch(`${B}/visio/${q}`, { method: m, body, headers: { Origin: 'http://localhost:4173', Authorization: `Bearer ${s}` } });
 const jpgV = new Uint8Array(1_850_000); jpgV.set([0xff, 0xd8, 0xff]);
 assert.equal((await vis('GET', 'mobil')).status, 404); assert.equal((await vis('PUT', 'mobil', jpgV)).status, 200);
