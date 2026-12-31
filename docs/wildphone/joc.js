@@ -1,7 +1,7 @@
 // Obre Wild Phone (la pantalla gran) des del hub. La clau que deixa obrir sales la dona el
 // servidor privat, només amb la sessió iniciada.
 {
-  const VERSIO = 'e01940f5c6';
+  const VERSIO = 'bb32218c76';
   const $ = (id) => document.getElementById(id);
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const servidor = local ? 'http://localhost:8787' : document.querySelector('meta[name=servidor]').content;
