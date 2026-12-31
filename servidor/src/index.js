@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { verificar } from './totp.js';
 import { llegir } from './full.js';
+import { ErrorTodoist, ID, activitat, camps, client, estat, fetesDe } from './todoist.js';
 
 const SESION = 12 * 3600e3;
 const MAX_FALLOS = 5;
@@ -32,7 +33,9 @@ export class Caja extends DurableObject {
           id TEXT PRIMARY KEY, version TEXT NOT NULL, datos BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS extres (
           id TEXT PRIMARY KEY, mes TEXT NOT NULL, concepte TEXT NOT NULL,
-          import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);`);
+          import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS fetes (
+          id TEXT PRIMARY KEY, quan TEXT NOT NULL, text TEXT NOT NULL, projecte TEXT NOT NULL);`);
       if (!this.leer('nombre') && env.SEMILLA) {
         const s = JSON.parse(env.SEMILLA);
         (s.proyectos ?? []).forEach((p, i) => this.guardar(crypto.randomUUID(), p, i));
@@ -131,6 +134,30 @@ export class Caja extends DurableObject {
   }
   treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
 
+  // Todoist: la clau, i l'historial del que s'ha tancat (Todoist no el conserva per sempre).
+  todoist() {
+    return { clau: this.leer('todoist_clau') ?? '', jo: this.leer('todoist_jo') ?? '', vist: Number(this.leer('todoist_vist') ?? 0) };
+  }
+  connectaTodoist(clau, jo) {
+    if (this.leer('todoist_jo') !== String(jo)) this.oblidaTodoist();
+    this.poner('todoist_clau', clau); this.poner('todoist_jo', jo);
+  }
+  oblidaTodoist() {
+    this.sql.exec("DELETE FROM ajustes WHERE clave IN ('todoist_clau', 'todoist_jo', 'todoist_vist')");
+    this.sql.exec('DELETE FROM fetes');
+  }
+  desarFetes(clau, { fetes, des }) {
+    if (this.leer('todoist_clau') !== clau) return; // desconnectat mentrestant
+    this.ctx.storage.transactionSync(() => {
+      if (des) this.sql.exec('DELETE FROM fetes WHERE quan >= ?', des);
+      for (const f of fetes) this.sql.exec('INSERT OR REPLACE INTO fetes VALUES (?, ?, ?, ?)', f.id, f.quan, f.text, f.projecte);
+      this.poner('todoist_vist', Date.now());
+    });
+  }
+  fetes(des) {
+    return this.sql.exec('SELECT quan, text, projecte FROM fetes WHERE quan >= ? ORDER BY quan DESC', des).toArray();
+  }
+
   plan() {
     return {
       casillas: this.sql.exec('SELECT id, texto, hecho FROM plan').toArray(),
@@ -181,7 +208,59 @@ async function rebre(peticion, caja, script) {
   return [{ ok: true, mesos: dades.mesos.length }, 200];
 }
 
+const DIA = 864e5;
+const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+/, '');
+// La primera vegada mira 90 dies enrere; després, només des de l'última visita (amb marge).
+async function posaAlDia(caja, t, c) {
+  const events = await activitat(t, iso(c.vist ? c.vist - 3 * DIA : Date.now() - 90 * DIA));
+  await caja.desarFetes(c.clau, fetesDe(events, c.jo));
+}
+
+async function todoist(ruta, cuerpo, caja, env) {
+  const c = await caja.todoist();
+  if (ruta === 'PUT /todoist/clau') {
+    const clau = String((await cuerpo())?.clau ?? '').trim();
+    if (!/^[A-Za-z0-9_-]{20,200}$/.test(clau)) return [{ error: 'clau' }, 400];
+    let jo;
+    try { jo = (await client(clau, env.TODOIST_API).demana('GET', '/user')).id; }
+    catch (e) { if ([401, 403].includes(e.status)) return [{ error: 'clau' }, 400]; throw e; }
+    await caja.connectaTodoist(clau, String(jo));
+    return [{ ok: true }, 200];
+  }
+  if (ruta === 'DELETE /todoist/clau') { await caja.oblidaTodoist(); return [{ connectat: false }, 200]; }
+  if (!c.clau) return ruta === 'GET /todoist' ? [{ connectat: false }, 200] : [{ error: 'desconnectat' }, 409];
+
+  const t = client(c.clau, env.TODOIST_API);
+  if (ruta === 'GET /todoist') {
+    let historial = true;
+    // Si l'activitat falla (el pla gratuït la limita), la resta funciona igual.
+    const [dades] = await Promise.all([estat(t), posaAlDia(caja, t, c).catch(() => { historial = false; })]);
+    return [{ connectat: true, historial, ...dades, fetes: await caja.fetes(iso(Date.now() - 35 * DIA)) }, 200];
+  }
+  if (ruta === 'POST /todoist/tasques') {
+    const cos = camps(await cuerpo(), true);
+    if (!cos) return [{ error: 'tasca' }, 400];
+    await t.demana('POST', '/tasks', cos);
+    return [{ ok: true }, 200];
+  }
+  const [, metode, id, accio] = ruta.match(new RegExp(`^(PUT|DELETE|POST) /todoist/tasques/(${ID})(?:/(tanca|obre))?$`)) ?? [];
+  if (metode === 'POST' && accio) await t.demana('POST', `/tasks/${id}/${accio === 'tanca' ? 'close' : 'reopen'}`);
+  else if (metode === 'DELETE' && !accio) await t.demana('DELETE', `/tasks/${id}`);
+  else if (metode === 'PUT' && !accio) {
+    const d = await cuerpo(), cos = camps(d, false);
+    if (!cos) return [{ error: 'tasca' }, 400];
+    await t.demana('POST', `/tasks/${id}`, cos);
+    if (d.projecte) await t.demana('POST', `/tasks/${id}/move`, { project_id: d.projecte });
+  } else return [{ error: 'ruta' }, 404];
+  return [{ ok: true }, 200];
+}
+
 export default {
+  // Cada nit desa el que s'ha tancat, encara que no s'obri el hub.
+  async scheduled(_, env) {
+    const caja = env.CAJA.get(env.CAJA.idFromName('jl')), c = await caja.todoist();
+    if (c.clau) await posaAlDia(caja, client(c.clau, env.TODOIST_API), c);
+  },
   async fetch(peticion, env) {
     const cabeceras = {
       'Access-Control-Allow-Origin': env.ORIGEN,
@@ -248,6 +327,15 @@ export default {
         return responder({ error: 'extra' }, 400);
       await caja.desarExtra(extra, { mes: d.mes, concepte, import: d.import, recurrent: d.recurrent === true });
       return responder(await caja.economia());
+    }
+
+    if (/ \/todoist(\/|$)/.test(ruta)) {
+      try { return responder(...await todoist(ruta, cuerpo, caja, env)); }
+      catch (e) {
+        if (!(e instanceof ErrorTodoist)) throw e;
+        // Mai un 401: el navegador es pensaria que ha caducat la sessió del hub.
+        return responder({ error: [401, 403].includes(e.status) ? 'todoist-clau' : e.status === 404 ? 'todoist-no-hi-es' : e.status === 429 ? 'todoist-massa' : 'todoist' }, 502);
+      }
     }
 
     // Plan: "centro", o área 0-7 y casilla 0-8 (la 0 es el nombre del área).

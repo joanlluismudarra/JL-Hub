@@ -98,7 +98,7 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
-    plan.alejar(); economia.dibuixa();
+    plan.alejar(); economia.dibuixa(); tasques.dibuixa();
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
       $('pronto-titulo').textContent = $('titulo').textContent;
@@ -109,6 +109,7 @@
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
 
   const economia = crearEconomia({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor });
+  const tasques = crearTasques({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a) });
   const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
   // Entrada
@@ -121,7 +122,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     if ($('ficha').open) $('ficha').close();
-    plan.vaciar(); economia.buida();
+    plan.vaciar(); economia.buida(); tasques.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -212,6 +213,7 @@
     pintar(datos);
     plan.abrir(datos.nombre, datosPlan);
     economia.rep(datosEco);
+    tasques.obre(); // a part: si Todoist va lent, el hub no s'espera
     $('puerta').hidden = true;
     $('hub').hidden = false;
     document.body.classList.remove('fuera');
@@ -224,9 +226,14 @@
     return true;
   }
   let temporizador;
-  function nota(texto) {
+  function nota(texto, accio) {
     $('nota').textContent = texto;
-    clearTimeout(temporizador); temporizador = setTimeout(() => { $('nota').textContent = ''; }, 5000);
+    if (accio) {
+      const b = el('button', '', accio.text);
+      b.addEventListener('click', () => { $('nota').textContent = ''; accio.fes(); });
+      $('nota').append(b);
+    }
+    clearTimeout(temporizador); temporizador = setTimeout(() => { $('nota').textContent = ''; }, accio ? 8000 : 5000);
   }
   $('salir').addEventListener('click', async () => {
     try { await pedir('POST', '/salir'); } catch { /* la sesión caduca sola */ }
