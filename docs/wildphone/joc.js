@@ -1,11 +1,11 @@
 // Obre Wild Phone (la pantalla gran) des del hub. La clau que deixa obrir sales la dona el
 // servidor privat, només amb la sessió iniciada.
 {
-  const VERSIO = '82840b17fd';
+  const VERSIO = 'e01940f5c6';
   const $ = (id) => document.getElementById(id);
   const local = ['localhost', '127.0.0.1'].includes(location.hostname);
   const servidor = local ? 'http://localhost:8787' : document.querySelector('meta[name=servidor]').content;
-  let jugant = false, bloqueig;
+  let jugant = false, bloqueig, joc;
 
   if (window.top !== window.self) { document.body.replaceChildren(); throw new Error('Marc no permès'); }
 
@@ -21,9 +21,16 @@
   document.addEventListener('visibilitychange', desperta);
   addEventListener('beforeunload', (e) => { if (jugant) e.preventDefault(); });
 
-  function surt() {
+  // Primer s'atura el joc i s'allibera la gràfica: tancar la pestanya de cop, a pantalla completa i
+  // amb el joc en marxa, pot deixar encallat el navegador.
+  async function surt() {
+    if (!jugant) return;
     jugant = false;
-    bloqueig?.release();
+    bloqueig?.release().catch(() => {});
+    const espera = (ms) => new Promise((be) => { setTimeout(be, ms); });
+    await espera(0); // el botó crida des de dins del joc: cal deixar-lo acabar
+    if (document.fullscreenElement) await Promise.race([document.exitFullscreen().catch(() => {}), espera(1000)]);
+    await Promise.race([joc.Quit().catch(() => {}), espera(1500)]);
     window.close(); // si el navegador no ho permet, torna al hub en aquesta pestanya
     setTimeout(() => { location.href = '../'; }, 300);
   }
@@ -49,7 +56,7 @@
     const f = (nom) => `Build/wildphone.${nom}?v=${VERSIO}`;
     try {
       await script(f('loader.js'));
-      await createUnityInstance($('unity-canvas'), {
+      joc = await createUnityInstance($('unity-canvas'), {
         dataUrl: f('data.unityweb'), frameworkUrl: f('framework.js.unityweb'), codeUrl: f('wasm.unityweb'),
         streamingAssetsUrl: 'StreamingAssets', companyName: 'Radiants', productName: 'Wild Phone', productVersion: VERSIO,
         wildPhone: { server: sales, secret: clau, quit: surt },
