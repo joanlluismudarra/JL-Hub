@@ -1,0 +1,4 @@
+{ "version": "0.0.1", "configurations": [
+  { "name": "hub-web", "runtimeExecutable": "node", "runtimeArgs": ["web-local.mjs"], "port": 4173 },
+  { "name": "hub-servidor", "runtimeExecutable": "node", "runtimeArgs": ["node_modules/wrangler/bin/wrangler.js", "dev", "--port", "8787"], "port": 8787 }
+] }

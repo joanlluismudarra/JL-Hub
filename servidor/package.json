@@ -1,0 +1,14 @@
+{
+  "name": "hub-servidor",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8787",
+    "test": "node --test",
+    "publicar": "node publicar.mjs"
+  },
+  "devDependencies": {
+    "qrcode": "^1.5.4",
+    "wrangler": "^4.177.0"
+  }
+}

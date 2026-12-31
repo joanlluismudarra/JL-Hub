@@ -1,0 +1,11 @@
+{
+  "name": "hub",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Única web que puede hablar con este servidor desde un navegador.
+  "vars": { "ORIGEN": "https://joanlluismudarra.github.io" },
+  "durable_objects": { "bindings": [{ "name": "CAJA", "class_name": "Caja" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Caja"] }]
+}
