@@ -224,7 +224,7 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     const hi = r.mesos.length > 0;
     document.body.classList.toggle('sense-eco', !hi);
     $('eco-estat').textContent = dades.rebut
-      ? `${dades.connectat ? 'Connectat. Quan canvies el full, el hub s’actualitza.' : 'Dades importades una vegada. Connecta’l perquè s’actualitzi sol.'} Última actualització: ${new Date(dades.rebut).toLocaleString('ca-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
+      ? `${dades.connectat ? 'Connectat. Per actualitzar-lo, al menú del full tria Hub → Actualitza el hub.' : 'Dades importades una vegada. Connecta’l perquè s’actualitzi sol.'} Última actualització: ${new Date(dades.rebut).toLocaleString('ca-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`
       : 'Connecta el teu full de comptabilitat per veure aquí com aneu.';
     $('eco-connecta').textContent = dades.connectat ? 'Torna a connectar' : 'Connecta el full';
     $('eco-full').hidden = !dades.url;
