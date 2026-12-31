@@ -40,6 +40,11 @@ assert.equal((await foto('GET', undefined, 'x')).status, 401); ok('foto sin sesi
 await foto('DELETE'); assert.equal((await casilla()).fotos.length, 0); ok('quita la foto');
 const files = [['', 'X'], ['Data', 'November/2026', '', 'December/2026', '', 'January/2027'], ['Total', 'Total Mes'], ['', 'RESUM'],
   ['Banc JL', '€1,000.50', '', '€1,200.00', '', ''], ['Banc PARELLA', '---', '', '€300', '', ''], ['Total', '€1,000.50']];
+const vis = (m, q, body, s = sesion) => fetch(`${B}/visio/${q}`, { method: m, body, headers: { Origin: 'http://localhost:4173', Authorization: `Bearer ${s}` } });
+const jpgV = new Uint8Array(1_850_000); jpgV.set([0xff, 0xd8, 0xff]);
+assert.equal((await vis('GET', 'mobil')).status, 404); assert.equal((await vis('PUT', 'mobil', jpgV)).status, 200);
+const visR = await vis('GET', 'mobil'); assert.equal((await visR.arrayBuffer()).byteLength, jpgV.length); assert.equal((await vis('GET', 'escriptori')).status, 404); ok('vision board: desa i torna cada versió');
+assert.equal((await vis('PUT', 'mobil', new Uint8Array(1_900_001))).status, 413); assert.equal((await vis('PUT', 'mobil', new Uint8Array(9))).status, 400); assert.equal((await vis('GET', 'mobil', undefined, 'x')).status, 401); ok('vision board: ni massa gran, ni altres fitxers, ni sense sessió');
 const script = async (clau, cos) => { const x = await fetch(B + '/economia/script', { method: 'POST', headers: { Authorization: `Bearer ${clau}` }, body: JSON.stringify(cos) }); return x.status; };
 assert.equal((await p('GET', '/economia')).s, 401); ok('sense sessió no hi ha economia');
 assert.equal(await script('a'.repeat(64), { files }), 401); ok('script amb clau inventada, rebutjat');

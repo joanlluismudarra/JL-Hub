@@ -10,6 +10,7 @@ const MAX_FALLOS = 5;
 const BLOQUEO = 15 * 60e3;
 const MAX_FULL = 1_000_000;
 const MAX_FOTO = 1_000_000;
+const MAX_VISIO = 1_900_000; // hi ha de cabre en una fila
 const MAX_CALENDARI = 1_500_000; // hi ha de cabre en una fila
 const COLORES = ['coral', 'sol', 'espuma', 'arena'];
 
@@ -41,6 +42,7 @@ export class Caja extends DurableObject {
           import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS fetes (
           id TEXT PRIMARY KEY, quan TEXT NOT NULL, text TEXT NOT NULL, projecte TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS visio (id TEXT PRIMARY KEY, dades BLOB NOT NULL);
         CREATE TABLE IF NOT EXISTS ergon_fotos (id TEXT PRIMARY KEY, dades BLOB NOT NULL);`);
       if (!this.leer('nombre') && env.SEMILLA) {
         const s = JSON.parse(env.SEMILLA);
@@ -252,6 +254,8 @@ export class Caja extends DurableObject {
   ponerFoto(id, datos) {
     this.sql.exec('INSERT OR REPLACE INTO fotos VALUES (?, ?, ?)', id, crypto.randomUUID(), datos);
   }
+  visio(id) { return this.sql.exec('SELECT dades FROM visio WHERE id = ?', id).toArray()[0]?.dades ?? null; }
+  posaVisio(id, dades) { this.sql.exec('INSERT OR REPLACE INTO visio VALUES (?, ?)', id, dades); }
   quitarFoto(id) {
     this.sql.exec('DELETE FROM fotos WHERE id = ?', id);
   }
@@ -515,6 +519,21 @@ export default {
         // Mai un 401: el navegador es pensaria que ha caducat la sessió del hub.
         return responder({ error: [401, 403].includes(e.status) ? 'todoist-clau' : e.status === 404 ? 'todoist-no-hi-es' : e.status === 429 ? 'todoist-massa' : 'todoist' }, 502);
       }
+    }
+
+    const [, verbV, quinaV] = ruta.match(/^(GET|PUT) \/visio\/(escriptori|mobil)$/) ?? [];
+    if (verbV === 'GET') {
+      const dades = await caja.visio(quinaV);
+      return dades ? new Response(dades, { headers: { ...cabeceras, 'Content-Type': 'image/jpeg' } }) : responder({ error: 'foto' }, 404);
+    }
+    if (verbV === 'PUT') {
+      if (Number(peticion.headers.get('Content-Length') ?? 0) > MAX_VISIO) return responder({ error: 'grande' }, 413);
+      const dades = await peticion.arrayBuffer();
+      if (dades.byteLength > MAX_VISIO) return responder({ error: 'grande' }, 413);
+      const [a, b, c] = new Uint8Array(dades);
+      if (a !== 0xff || b !== 0xd8 || c !== 0xff) return responder({ error: 'foto' }, 400);
+      await caja.posaVisio(quinaV, dades);
+      return responder({ ok: true });
     }
 
     // Plan: "centro", o área 0-7 y casilla 0-8 (la 0 es el nombre del área).
