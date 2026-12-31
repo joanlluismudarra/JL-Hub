@@ -204,3 +204,48 @@ textarea{font:inherit;color:inherit;width:100%;border:2px solid var(--linea);bor
   .arriba button{font-size:14px;padding:0 6px;white-space:nowrap}.arriba h1{font-size:21px}
   .bloque .titulo[data-talla]{font-size:12.500px;padding:6px 3px}
 }
+
+/* Economia */
+.gris{color:var(--gris)}
+.xifra{font-size:clamp(40px,5vw,60px);font-weight:600;letter-spacing:-.045em;line-height:1.05;margin-top:10px}
+.baixa{color:#c02a18}
+.c1{background:#2563ff}.c2{background:#e0662a}.c3{background:#0f9d8a}.c4{background:#b04fd1}
+.grafic{position:relative;margin-top:16px}.grafic svg{display:block;touch-action:pan-y}
+.grafic text{font-size:13px;fill:var(--gris);font-variant-numeric:tabular-nums}.grafic .fort{fill:var(--tinta);font-weight:500}
+.reixa{stroke:var(--linea)}.zero{stroke:#8a90a0}.tall{stroke:#8a90a0;stroke-dasharray:3 4}.fil{stroke:var(--tinta)}
+.linia{fill:none;stroke:var(--azul);stroke-width:2.500;stroke-linejoin:round;stroke-linecap:round}.area{fill:var(--azul);opacity:.1}
+.punt{fill:var(--azul);stroke:#fff;stroke-width:2}
+.barra-alta{fill:var(--azul)}.barra-baixa{fill:#e0523d}.viva{opacity:.75}.toc{fill:transparent}.toc:focus-visible{outline:2px solid var(--tinta);outline-offset:-2px}
+.etiqueta{position:absolute;pointer-events:none;background:var(--noche);color:#fff;border-radius:12px;padding:8px 12px;display:grid;font-size:14px;line-height:1.35;white-space:nowrap;z-index:2}
+.etiqueta b{font-size:17px}.etiqueta span{color:#cdd6f2}
+.eco-total{grid-column:span 12}
+.filtres{grid-column:span 12;display:flex;flex-wrap:wrap;gap:12px}
+.filtres>div{display:flex;gap:4px;background:#fff;border-radius:18px;padding:4px}
+.filtres button{border-radius:14px}.filtres button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.eco-any{grid-column:span 4;display:flex;flex-direction:column}.eco-any h2{font-size:21px}
+.eco-any dl{margin:auto 0 0;padding-top:22px}.eco-any dl div,.eco-comptes li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}
+.eco-any dt{color:var(--gris)}.eco-any dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums}#eco-any-nota{font-size:14px;margin-top:8px}
+.eco-mesos{grid-column:span 8}
+details{margin-top:14px}summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px 0;border-top:1px solid var(--linea)}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--gris)}
+.eco-comptes,.eco-extres{grid-column:span 6}
+#eco-barra{display:flex;gap:2px;height:18px;margin:18px 0 6px}#eco-barra i{border-radius:4px;min-width:3px;flex-basis:0}
+.grup{margin-top:18px}.grup h3{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:8px}.grup h3 i{width:14px;height:14px;border-radius:5px}.grup h3 b{margin-left:auto}
+.eco-comptes li>span:first-child{flex:1}.eco-comptes small{align-self:center}.num{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+#eco-extres{margin-top:12px}#eco-extres li{border-top:1px solid var(--linea)}
+#eco-extres button{width:100%;min-height:62px;padding:8px 6px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left}#eco-extres button:hover{background:var(--suelo)}
+.eco-connexio{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}.eco-connexio>div:first-child{flex:1 1 300px}.eco-connexio p{margin-top:8px;color:var(--gris)}
+.botons{display:flex;flex-wrap:wrap;gap:8px}.botons a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:16px;background:var(--suelo);color:inherit;text-decoration:none;font-weight:500}
+.sense-eco .eco-total,.sense-eco .filtres,.sense-eco .eco-any,.sense-eco .eco-mesos,.sense-eco .eco-comptes,.sense-eco .eco-extres{display:none}
+#re-cos{display:grid;grid-template-columns:minmax(0,1.700fr) minmax(0,1fr);gap:28px;align-items:center}#re-cos .grafic{margin:0}
+.dades{display:flex;flex-wrap:wrap;gap:14px 40px}.dades b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.2}
+#connexio ol{padding-left:22px;margin:0 0 14px;display:grid;gap:8px}#connexio textarea{font:13px/1.45 ui-monospace,Consolas,monospace;margin-bottom:10px}
+#extra-avis{color:#c02a18}#extra-avis:empty{display:none}#extra-esborra{margin-right:auto;color:#c02a18;padding-left:0}
+@media(max-width:1240px){.eco-any,.eco-mesos,.eco-comptes,.eco-extres{grid-column:span 12}.eco-any dl{margin-top:0}}
+@media(max-width:900px){
+  /* Al mòbil el menú només porta el que ja funciona, amb nom. La resta s'obre des de Missions. */
+  nav .secundari{display:none}
+  nav button{flex-direction:column;gap:2px;font-size:13px;min-height:56px}nav button span{display:block}
+}
+@media(max-width:700px){#re-cos{grid-template-columns:minmax(0,1fr);gap:16px}.dades{gap:12px 28px}.dades b{font-size:26px}.filtres>div{flex:1 1 100%}.filtres button{flex:1;padding:0 10px;white-space:nowrap}}
+@media(max-width:700px){.arriba div{display:flex}.arriba button{white-space:nowrap;padding:0 8px;font-size:14px}}

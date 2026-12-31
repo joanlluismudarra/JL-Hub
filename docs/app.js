@@ -98,7 +98,7 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
-    plan.alejar();
+    plan.alejar(); economia.dibuixa();
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
       $('pronto-titulo').textContent = $('titulo').textContent;
@@ -108,6 +108,7 @@
   }
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
 
+  const economia = crearEconomia({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor });
   const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
   // Entrada
@@ -120,7 +121,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     if ($('ficha').open) $('ficha').close();
-    plan.vaciar();
+    plan.vaciar(); economia.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -207,9 +208,10 @@
     }));
   }
   async function abrir() {
-    const [datos, datosPlan] = await Promise.all([pedir('GET', '/hub'), pedir('GET', '/plan')]);
+    const [datos, datosPlan, datosEco] = await Promise.all([pedir('GET', '/hub'), pedir('GET', '/plan'), pedir('GET', '/economia')]);
     pintar(datos);
     plan.abrir(datos.nombre, datosPlan);
+    economia.rep(datosEco);
     $('puerta').hidden = true;
     $('hub').hidden = false;
     document.body.classList.remove('fuera');

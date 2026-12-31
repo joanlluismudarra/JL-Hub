@@ -1,9 +1,11 @@
 import { DurableObject } from 'cloudflare:workers';
 import { verificar } from './totp.js';
+import { llegir } from './full.js';
 
 const SESION = 12 * 3600e3;
 const MAX_FALLOS = 5;
 const BLOQUEO = 15 * 60e3;
+const MAX_FULL = 1_000_000;
 const MAX_FOTO = 1_000_000;
 const COLORES = ['coral', 'sol', 'espuma', 'arena'];
 
@@ -27,7 +29,10 @@ export class Caja extends DurableObject {
         CREATE TABLE IF NOT EXISTS plan (
           id TEXT PRIMARY KEY, texto TEXT NOT NULL DEFAULT '', hecho INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS fotos (
-          id TEXT PRIMARY KEY, version TEXT NOT NULL, datos BLOB NOT NULL);`);
+          id TEXT PRIMARY KEY, version TEXT NOT NULL, datos BLOB NOT NULL);
+        CREATE TABLE IF NOT EXISTS extres (
+          id TEXT PRIMARY KEY, mes TEXT NOT NULL, concepte TEXT NOT NULL,
+          import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);`);
       if (!this.leer('nombre') && env.SEMILLA) {
         const s = JSON.parse(env.SEMILLA);
         (s.proyectos ?? []).forEach((p, i) => this.guardar(crypto.randomUUID(), p, i));
@@ -96,6 +101,36 @@ export class Caja extends DurableObject {
     this.sql.exec('DELETE FROM proyectos WHERE id = ?', id);
   }
 
+  // Economia: només es desa el que cal del full (comptes i saldos).
+  economia() {
+    return {
+      ...JSON.parse(this.leer('economia') ?? '{"comptes":[],"mesos":[]}'),
+      extres: this.sql.exec('SELECT id, mes, concepte, import, recurrent FROM extres ORDER BY mes, concepte').toArray(),
+      rebut: Number(this.leer('economia_rebut') ?? 0), url: this.leer('economia_url') ?? '',
+      connectat: this.leer('economia_script') === '1',
+    };
+  }
+  rebreFull(dades, url, script) {
+    this.poner('economia', JSON.stringify(dades));
+    this.poner('economia_rebut', Date.now());
+    if (url) this.poner('economia_url', url);
+    if (script) this.poner('economia_script', '1');
+  }
+  async novaClau() {
+    const clau = hex(crypto.getRandomValues(new Uint8Array(32)));
+    this.poner('economia_clau', hex(await hash(clau)));
+    this.poner('economia_script', '0');
+    return clau;
+  }
+  async clauValida(clau) {
+    const bona = this.leer('economia_clau');
+    return Boolean(bona) && iguales(hex(await hash(clau)), bona);
+  }
+  desarExtra(id, e) {
+    this.sql.exec('INSERT OR REPLACE INTO extres VALUES (?, ?, ?, ?, ?)', id, e.mes, e.concepte, e.import, e.recurrent ? 1 : 0);
+  }
+  treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
+
   plan() {
     return {
       casillas: this.sql.exec('SELECT id, texto, hecho FROM plan').toArray(),
@@ -129,6 +164,23 @@ function limpiar(p) {
     color: COLORES.includes(p.color) ? p.color : COLORES[0] };
 }
 
+// Rep el full sencer, en treu el que cal i, si no l'entén, conserva el que hi havia.
+async function rebre(peticion, caja, script) {
+  if (Number(peticion.headers.get('Content-Length') ?? 0) > MAX_FULL) return [{ error: 'gran' }, 413];
+  let d;
+  try {
+    const text = await peticion.text();
+    if (text.length > MAX_FULL) return [{ error: 'gran' }, 413];
+    d = JSON.parse(text);
+  } catch { return [{ error: 'format' }, 400]; }
+  if (!Array.isArray(d?.files) || !d.files.every(Array.isArray)) return [{ error: 'format' }, 400];
+  const dades = llegir(d.files);
+  if (!dades) return [{ error: 'full' }, 422];
+  const url = typeof d.url === 'string' && d.url.startsWith('https://docs.google.com/spreadsheets/') ? d.url.slice(0, 300) : '';
+  await caja.rebreFull(dades, url, script);
+  return [{ ok: true, mesos: dades.mesos.length }, 200];
+}
+
 export default {
   async fetch(peticion, env) {
     const cabeceras = {
@@ -143,6 +195,13 @@ export default {
     const responder = (datos, status = 200) => Response.json(datos, { status, headers: cabeceras });
 
     if (peticion.method === 'OPTIONS') return new Response(null, { status: 204, headers: cabeceras });
+    // L'script de Google no és un navegador: entra amb una clau que només permet enviar el full.
+    if (peticion.method === 'POST' && new URL(peticion.url).pathname === '/economia/script') {
+      const clau = (peticion.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+      const caja = env.CAJA.get(env.CAJA.idFromName('jl'));
+      if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida(clau))) return responder({ error: 'clau' }, 401);
+      return responder(...await rebre(peticion, caja, true));
+    }
     if (peticion.headers.get('Origin') !== env.ORIGEN) return responder({ error: 'origen' }, 403);
     // Si falta alguna clave, se cierra todo en vez de abrirse.
     if (!env.TOTP_SECRETO || !env.CLAVE_DISPOSITIVO) return responder({ error: 'sin-configurar' }, 503);
@@ -175,6 +234,20 @@ export default {
       if (!p) return responder({ error: 'proyecto' }, 400);
       await caja.guardar(id, p);
       return responder(await caja.hub());
+    }
+
+    if (ruta === 'GET /economia') return responder(await caja.economia());
+    if (ruta === 'POST /economia/clau') return responder({ clau: await caja.novaClau() });
+    if (ruta === 'POST /economia/full') return responder(...await rebre(peticion, caja, false));
+    const [, accio, extra] = ruta.match(/^(PUT|DELETE) \/economia\/extres\/([0-9a-f-]{36})$/) ?? [];
+    if (accio === 'DELETE') { await caja.treureExtra(extra); return responder(await caja.economia()); }
+    if (accio === 'PUT') {
+      const d = await cuerpo();
+      const concepte = typeof d?.concepte === 'string' ? d.concepte.trim().slice(0, 60) : '';
+      if (!concepte || !/^20\d\d-(0[1-9]|1[0-2])$/.test(d.mes) || !Number.isFinite(d.import) || Math.abs(d.import) > 1e7)
+        return responder({ error: 'extra' }, 400);
+      await caja.desarExtra(extra, { mes: d.mes, concepte, import: d.import, recurrent: d.recurrent === true });
+      return responder(await caja.economia());
     }
 
     // Plan: "centro", o área 0-7 y casilla 0-8 (la 0 es el nombre del área).
