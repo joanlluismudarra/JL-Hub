@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { verificar } from './totp.js';
 import { llegir } from './full.js';
-import { ErrorTodoist, ID, activitat, camps, client, estat, fetesDe } from './todoist.js';
+import { ErrorTodoist, ID, activitat, arxiu, camps, client, estat, fetesDe } from './todoist.js';
 
 const SESION = 12 * 3600e3;
 const MAX_FALLOS = 5;
@@ -136,22 +136,26 @@ export class Caja extends DurableObject {
 
   // Todoist: la clau, i l'historial del que s'ha tancat (Todoist no el conserva per sempre).
   todoist() {
-    return { clau: this.leer('todoist_clau') ?? '', jo: this.leer('todoist_jo') ?? '', vist: Number(this.leer('todoist_vist') ?? 0) };
+    return { clau: this.leer('todoist_clau') ?? '', jo: this.leer('todoist_jo') ?? '', vist: Number(this.leer('todoist_vist') ?? 0),
+      complet: this.leer('todoist_complet') ?? null };
   }
   connectaTodoist(clau, jo) {
     if (this.leer('todoist_jo') !== String(jo)) this.oblidaTodoist();
     this.poner('todoist_clau', clau); this.poner('todoist_jo', jo);
   }
   oblidaTodoist() {
-    this.sql.exec("DELETE FROM ajustes WHERE clave IN ('todoist_clau', 'todoist_jo', 'todoist_vist')");
+    this.sql.exec("DELETE FROM ajustes WHERE clave IN ('todoist_clau', 'todoist_jo', 'todoist_vist', 'todoist_complet')");
     this.sql.exec('DELETE FROM fetes');
   }
-  desarFetes(clau, { fetes, des }) {
+  desarFetes(clau, { fetes, des }, complet) {
     if (this.leer('todoist_clau') !== clau) return; // desconnectat mentrestant
     this.ctx.storage.transactionSync(() => {
       if (des) this.sql.exec('DELETE FROM fetes WHERE quan >= ?', des);
       for (const f of fetes) this.sql.exec('INSERT OR REPLACE INTO fetes VALUES (?, ?, ?, ?)', f.id, f.quan, f.text, f.projecte);
-      this.poner('todoist_vist', Date.now());
+      if (complet) {
+        this.poner('todoist_vist', Date.now());
+        if (!this.leer('todoist_complet')) this.poner('todoist_complet', complet);
+      }
     });
   }
   fetes(des) {
@@ -211,9 +215,24 @@ async function rebre(peticion, caja, script) {
 const DIA = 864e5;
 const iso = (ms) => new Date(ms).toISOString().replace(/\.\d+/, '');
 // La primera vegada mira 90 dies enrere; després, només des de l'última visita (amb marge).
+// L'activitat té un límit de dies segons el pla: si la rebutja, en demana menys.
 async function posaAlDia(caja, t, c) {
-  const events = await activitat(t, iso(c.vist ? c.vist - 3 * DIA : Date.now() - 90 * DIA));
-  await caja.desarFetes(c.clau, fetesDe(events, c.jo));
+  const ara = Date.now(), prova = [c.vist ? c.vist - 3 * DIA : ara - 90 * DIA, ara - 28 * DIA, ara - 6 * DIA, null];
+  let events = null, error = null;
+  for (const des of prova) {
+    try { events = await activitat(t, des && iso(des)); break; }
+    catch (e) { error = e; if (e.status !== 400 && e.status !== 403) break; }
+  }
+  const r = events ? fetesDe(events, c.jo) : { fetes: [], des: null };
+  const complet = r.des;
+  // El que l'activitat no abasta es recupera de l'arxiu, que no inclou les tasques que es repeteixen.
+  if (!c.vist || !events) {
+    const abans = await arxiu(t, iso(ara - 88 * DIA), complet ?? iso(ara + 6e4)).catch((e) => { error ??= e; return []; });
+    r.fetes.push(...abans);
+    r.des = [r.des, ...abans.map((f) => f.quan)].filter(Boolean).sort()[0] ?? null;
+  }
+  await caja.desarFetes(c.clau, r, complet);
+  if (!events) throw error;
 }
 
 async function todoist(ruta, cuerpo, caja, env) {
@@ -232,10 +251,10 @@ async function todoist(ruta, cuerpo, caja, env) {
 
   const t = client(c.clau, env.TODOIST_API);
   if (ruta === 'GET /todoist') {
-    let historial = true;
+    let historial = null;
     // Si l'activitat falla (el pla gratuït la limita), la resta funciona igual.
-    const [dades] = await Promise.all([estat(t), posaAlDia(caja, t, c).catch(() => { historial = false; })]);
-    return [{ connectat: true, historial, ...dades, fetes: await caja.fetes(iso(Date.now() - 35 * DIA)) }, 200];
+    const [dades] = await Promise.all([estat(t), posaAlDia(caja, t, c).catch((e) => { historial = e instanceof ErrorTodoist ? e.status : 500; })]);
+    return [{ connectat: true, historial, complet: (await caja.todoist()).complet, ...dades, fetes: await caja.fetes(iso(Date.now() - 35 * DIA)) }, 200];
   }
   if (ruta === 'POST /todoist/tasques') {
     const cos = camps(await cuerpo(), true);

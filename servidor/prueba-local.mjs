@@ -61,7 +61,7 @@ assert.equal((await p('PUT', '/todoist/clau', { sesion, cuerpo: { clau: 'dolenta
 const T = 'clau-de-prova-'.repeat(3);
 assert.equal((await p('PUT', '/todoist/clau', { sesion, cuerpo: { clau: T } })).s, 200);
 const td = async () => (await p('GET', '/todoist', { sesion })).d;
-let q = await td(); assert.ok(q.connectat && q.historial && q.tasques.length > 5 && q.fetes.length > 20); assert.ok(!JSON.stringify(q).includes(T)); ok('llegeix Todoist i no ensenya la clau');
+let q = await td(); assert.ok(q.connectat && q.historial === null && q.complet && q.tasques.length > 5 && q.fetes.length > 20); assert.ok(!JSON.stringify(q).includes(T)); ok('llegeix Todoist i no ensenya la clau');
 const abans = q.fetes.length, simple = q.tasques.find((x) => !x.repeteix);
 assert.equal((await p('POST', `/todoist/tasques/${simple.id}/tanca`, { sesion })).s, 200);
 q = await td(); assert.ok(!q.tasques.some((x) => x.id === simple.id)); assert.equal(q.fetes.length, abans + 1); assert.equal(q.fetes[0].text, simple.text); ok('tanca una tasca i en guarda l’historial');

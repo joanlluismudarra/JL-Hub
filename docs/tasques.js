@@ -170,7 +170,8 @@ function crearTasques({ pedir, caducada, nota }) {
     const quatre = d.fetes.filter((f) => clau(new Date(f.quan)) > mes(-28)), pr = new Map();
     for (const f of quatre) pr.set(nomProjecte(f.projecte), (pr.get(nomProjecte(f.projecte)) ?? 0) + 1);
     const top = Math.max(1, ...pr.values());
-    $('tq-grafic-text').textContent = d.historial || quatre.length ? `${quatre.length} en les últimes 4 setmanes. La línia marca l’objectiu del dia.` : 'Todoist no m’ha deixat llegir l’activitat.';
+    $('tq-grafic-text').textContent = !quatre.length && d.historial !== null ? 'Todoist no m’ha deixat llegir l’historial.'
+      : `${quatre.length} en les últimes 4 setmanes. La línia marca l’objectiu del dia.${d.complet && clau(new Date(d.complet)) > mes(-27) ? ` Abans del ${deClau(clau(new Date(d.complet))).toLocaleDateString('ca-ES', { day: 'numeric', month: 'long' })} no hi surten les tasques que es repeteixen.` : ''}`;
     $('tq-projectes').replaceChildren(...[...pr].sort((a, b) => b[1] - a[1]).map(([nom, n]) => {
       const li = el('li'), b = el('i'); b.style.width = `${n / top * 100}%`;
       li.append(el('span', '', nom), el('b', 'num', String(n)), b); return li;

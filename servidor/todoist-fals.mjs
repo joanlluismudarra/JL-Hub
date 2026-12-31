@@ -28,6 +28,9 @@ createServer(async (q, r) => {
     : d.due_string === 'no date' ? null : d.due_string ? { date: `${d.due_string.match(/\d{4}-\d\d-\d\d/)[0]}${d.due_string.match(/at (\d\d:\d\d)/) ? `T${d.due_string.match(/at (\d\d:\d\d)/)[1]}:00` : ''}`, is_recurring: d.due_string.startsWith('every'), string: d.due_string } : undefined);
   if (ruta === '/user') return diu({ id: '1' });
   if (ruta === '/projects') return diu({ results: projectes, next_cursor: null });
+  if (ruta === '/tasks/completed/by_completion_date') { const [a, b] = ['since', 'until'].map((k) => u.searchParams.get(k)); return diu({ items: events.filter((e) => e.event_type === 'completed' && e.event_date >= a && e.event_date < b && !/Entrenar|Llegir/.test(e.extra_data.content)).map((e) => ({ id: String(e.id), content: e.extra_data.content, project_id: e.parent_project_id, completed_at: e.event_date })), next_cursor: null }); }
+  // Com un pla amb límit: no deixa mirar més de 7 dies enrere.
+  if (ruta === '/activities' && u.searchParams.get('date_from') < new Date(Date.now() - 7 * DIA).toISOString()) return diu({}, 403);
   if (ruta === '/activities') { const l = events.filter((e) => e.event_date >= u.searchParams.get('date_from')).sort((a, b) => b.event_date.localeCompare(a.event_date)); const i = Number(u.searchParams.get('cursor') ?? 0); return diu({ results: l.slice(i, i + 50), next_cursor: i + 50 < l.length ? String(i + 50) : null }); }
   if (ruta === '/tasks/completed/stats') return diu({ completed_count: 412, karma: 5120, week_items: [{ total_completed: 17 }], goals: { daily_goal: 5, weekly_goal: 30, current_daily_streak: { count: 3 }, current_weekly_streak: { count: 6 } } });
   if (ruta === '/tasks' && q.method === 'GET') return diu({ results: tasques, next_cursor: null });

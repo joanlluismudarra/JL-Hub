@@ -25,7 +25,7 @@ export function client(clau, base = 'https://api.todoist.com') {
     let cursor = null;
     for (let i = 0; i < pagines; i++) {
       const d = await demana('GET', `${ruta}${ruta.includes('?') ? '&' : '?'}limit=200${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ''}`);
-      llista.push(...(d.results ?? []));
+      llista.push(...(d.results ?? d.items ?? []));
       cursor = d.next_cursor;
       if (!cursor) break;
     }
@@ -52,7 +52,14 @@ export function fetesDe(events, jo) {
 
 export async function activitat(t, des) {
   const tipus = encodeURIComponent('["item:completed","item:uncompleted"]');
-  return t.totes(`/activities?object_event_types=${tipus}&date_from=${encodeURIComponent(des)}`, 6);
+  return t.totes(`/activities?object_event_types=${tipus}${des ? `&date_from=${encodeURIComponent(des)}` : ''}`, 6);
+}
+
+export async function arxiu(t, des, fins) {
+  const llista = await t.totes(`/tasks/completed/by_completion_date?since=${encodeURIComponent(des)}&until=${encodeURIComponent(fins)}`, 6);
+  return llista.filter((x) => x.completed_at).map((x) => ({
+    id: `arxiu-${x.id}`, quan: x.completed_at, text: String(x.content ?? '').slice(0, 300), projecte: x.project_id ?? '',
+  }));
 }
 
 export async function estat(t) {
