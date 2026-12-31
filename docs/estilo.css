@@ -232,7 +232,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 #re-cos{display:grid;grid-template-columns:minmax(0,1.700fr) minmax(0,1fr);gap:28px;align-items:center}#re-cos .grafic{margin:0}
 .dades{display:flex;flex-wrap:wrap;gap:14px 40px}.dades b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.2}
 #connexio ol{padding-left:22px;margin:0 0 14px;display:grid;gap:8px}#connexio textarea{font:13px/1.45 ui-monospace,Consolas,monospace;margin-bottom:10px}
-#extra-avis,#pis-avis,#h-avis{color:#c02a18}#extra-avis:empty,#pis-avis:empty,#h-avis:empty{display:none}#extra-esborra{margin-right:auto;color:#c02a18;padding-left:0}
+#extra-avis,#pis-avis,#h-avis,#q-avis{color:#c02a18}#extra-avis:empty,#pis-avis:empty,#h-avis:empty,#q-avis:empty{display:none}#extra-esborra,#quota-esborra{margin-right:auto;color:#c02a18;padding-left:0}
 @media(max-width:1240px){.eco-any,.eco-mesos,.eco-comptes,.eco-extres{grid-column:span 12}.eco-any dl{margin-top:0}}
 @media(max-width:900px){
   /* Al mòbil el menú només porta el que ja funciona, amb nom. La resta s'obre des de Missions. */
@@ -341,3 +341,13 @@ select{font:inherit;color:inherit;height:50px;border:2px solid var(--linea);bord
 #hi-dades dt{color:var(--gris)}#hi-dades dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 @media(max-width:1240px){#hi-dades{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){#hi-cos{grid-template-columns:minmax(0,1fr);gap:24px}#hi-anys i{height:24px;border-radius:7px}}
+
+/* Quotes recurrents */
+.eco-quotes{grid-column:span 12}.sense-eco .eco-quotes{display:none}
+#qu-cos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:18px 44px;margin-top:10px}#qu-any{margin-top:10px}
+#qu-llista{margin:0;padding:0;list-style:none}
+#qu-llista button{position:relative;width:100%;min-height:66px;padding:8px 6px 16px;border-radius:12px;display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:left}#qu-llista button:hover{background:var(--suelo)}
+#qu-llista span:first-child{flex:1 1 0;min-width:0;overflow-wrap:anywhere}#quota select{margin-bottom:14px}
+#qu-llista b{display:block;font-weight:600}#qu-llista small{display:block;color:var(--gris);font-weight:400}#qu-llista .num{text-align:right}
+#qu-llista i{position:absolute;left:6px;bottom:6px;height:5px;max-width:calc(100% - 12px);border-radius:3px;background:var(--azul)}
+@media(max-width:700px){#qu-cos{grid-template-columns:minmax(0,1fr)}}

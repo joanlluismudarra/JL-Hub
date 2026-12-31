@@ -187,6 +187,22 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     $('hi-nota').textContent = `El deute i els interessos són estimats, amb un interès fix del ${tant(x.interes, 2)} deduït de la quota. La quota d’aquest mes ja es compta com a pagada.`;
   }
 
+  const centims = (n) => n.toLocaleString('ca-ES', { style: 'currency', currency: 'EUR', useGrouping: 'always' });
+  const alMes = (q) => (q.cada === 'any' ? q.import / 12 : q.import);
+  function quotes() {
+    const l = dades.quotes.slice().sort((a, b) => alMes(b) - alMes(a)), total = l.reduce((a, q) => a + alMes(q), 0), max = l.length ? alMes(l[0]) : 1;
+    $('qu-mes').textContent = centims(total);
+    $('qu-any').textContent = l.length ? `Són ${eur(total * 12)} l’any, amb ${l.length} ${l.length === 1 ? 'quota' : 'quotes'}.${l.some((q) => q.cada === 'any') ? ' Les anuals es reparteixen en 12 mesos.' : ''}` : '';
+    $('qu-llista').replaceChildren(...l.map((q) => {
+      const li = el('li'), b = el('button'), t = el('span'), v = el('span', 'num', centims(alMes(q))), r = el('i');
+      t.append(el('b', '', q.nom)); if (q.nota) t.append(el('small', '', `(${q.nota})`));
+      if (q.cada === 'any') v.append(el('small', '', `${centims(q.import)} l’any`));
+      r.style.width = `${alMes(q) / max * 100}%`;
+      b.append(t, v, r); b.addEventListener('click', () => obreQuota(q)); li.append(b); return li;
+    }));
+    if (!l.length) $('qu-llista').append(el('li', 'gris', 'Encara no n’hi ha cap.'));
+  }
+
   function dibuixa() {
     if (!r?.mesos.length) return;
     linia($('eco-linia')); barres();
@@ -222,7 +238,7 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     $('eco-pis-text').textContent = dades.pis ? 'A part, no sumat al total' : 'Posa-hi quant val';
     $('eco-anys').replaceChildren(...anys.map((y) => { const b = el('button', '', y); b.setAttribute('aria-pressed', y === any); b.addEventListener('click', () => { any = y; pinta(); }); return b; }));
     document.querySelectorAll('#eco-mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-    resumAny(); comptes(); extres(); hipoteca(); resumInici(); dibuixa();
+    resumAny(); comptes(); extres(); hipoteca(); quotes(); resumInici(); dibuixa();
   }
   function rep(d) { dades = d; r = calculaEconomia(d); pinta(); }
   document.querySelectorAll('#eco-mode button').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; if (r) pinta(); }));
@@ -252,6 +268,32 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
   $('eco-pis').addEventListener('click', () => {
     $('pis-valor').value = dades.pis ? String(dades.pis).replace('.', ',') : ''; $('pis-avis').textContent = '';
     $('pis').showModal(); $('pis-valor').focus();
+  });
+  let quotaOberta = null;
+  function obreQuota(q) {
+    quotaOberta = q?.id ?? null;
+    $('quota-titol').textContent = q ? 'Edita la quota' : 'Quota nova';
+    $('q-nom').value = q?.nom ?? ''; $('q-import').value = q ? String(q.import).replace('.', ',') : ''; $('q-cada').value = q?.cada ?? 'mes'; $('q-nota').value = q?.nota ?? '';
+    $('quota-esborra').hidden = !q; $('quota-esborra').textContent = 'Esborra'; $('q-avis').textContent = '';
+    $('quota').showModal(); $('q-nom').focus();
+  }
+  async function canviaQuota(metode, id, cos) {
+    const botons = $('quota').querySelectorAll('button'); botons.forEach((b) => { b.disabled = true; });
+    try { rep(await pedir(metode, `/economia/quotes/${id}`, cos)); $('quota').close(); }
+    catch (e) { if (!caducada(e)) $('q-avis').textContent = 'No s’ha desat. Comprova la connexió i torna-ho a provar.'; }
+    finally { botons.forEach((b) => { b.disabled = false; }); }
+  }
+  $('quota-nova').addEventListener('click', () => obreQuota());
+  $('quota-cancela').addEventListener('click', () => $('quota').close());
+  $('quota-esborra').addEventListener('click', () => {
+    if ($('quota-esborra').textContent === 'Esborra') { $('quota-esborra').textContent = 'Sí, esborra'; return; }
+    canviaQuota('DELETE', quotaOberta);
+  });
+  $('quota-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const nom = $('q-nom').value.trim(), n = llegeixImport($('q-import').value);
+    $('q-avis').textContent = !nom ? 'Escriu el nom.' : !(n > 0) ? 'Escriu l’import, per exemple 9,99.' : '';
+    if (nom && n > 0) canviaQuota('PUT', quotaOberta ?? crypto.randomUUID(), { nom, import: n, cada: $('q-cada').value, nota: $('q-nota').value.trim() });
   });
   $('hi-edita').addEventListener('click', () => {
     // La primera vegada, la quota i el mes surten de la despesa mensual que ja hi ha apuntada.
@@ -338,10 +380,10 @@ function envia() {
   return {
     rep, dibuixa,
     buida() {
-      for (const d of ['extra', 'connexio', 'pis', 'hipoteca']) if ($(d).open) $(d).close();
+      for (const d of ['extra', 'connexio', 'pis', 'hipoteca', 'quota']) if ($(d).open) $(d).close();
       dades = r = any = null; $('connexio-script').value = $('pis-valor').value = $('h-capital').value = $('h-quota').value = $('h-anys').value = $('h-primera').value = '';
-      for (const id of ['eco-linia', 'eco-barres', 'eco-taula', 'eco-comptes', 'eco-barra', 'eco-extres', 're-cos', 'eco-any-dades', 'hi-anys', 'hi-dades']) $(id).replaceChildren();
-      for (const id of ['eco-total', 'eco-quan', 'eco-any-xifra', 'eco-any-text', 'eco-any-nota', 'eco-estat', 'eco-pis-valor', 'eco-pis-text', 'hi-tant', 'hi-quotes', 'hi-llegenda', 'hi-part-titol', 'hi-vostra', 'hi-banc', 'hi-nota']) $(id).textContent = '';
+      for (const id of ['eco-linia', 'eco-barres', 'eco-taula', 'eco-comptes', 'eco-barra', 'eco-extres', 're-cos', 'eco-any-dades', 'hi-anys', 'hi-dades', 'qu-llista']) $(id).replaceChildren();
+      for (const id of ['eco-total', 'eco-quan', 'eco-any-xifra', 'eco-any-text', 'eco-any-nota', 'eco-estat', 'eco-pis-valor', 'eco-pis-text', 'hi-tant', 'hi-quotes', 'hi-llegenda', 'hi-part-titol', 'hi-vostra', 'hi-banc', 'hi-nota', 'qu-mes', 'qu-any']) $(id).textContent = '';
       $('eco-full').removeAttribute('href');
     },
   };

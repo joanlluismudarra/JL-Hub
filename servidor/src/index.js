@@ -32,6 +32,7 @@ export class Caja extends DurableObject {
           id TEXT PRIMARY KEY, texto TEXT NOT NULL DEFAULT '', hecho INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS fotos (
           id TEXT PRIMARY KEY, version TEXT NOT NULL, datos BLOB NOT NULL);
+        CREATE TABLE IF NOT EXISTS quotes (id TEXT PRIMARY KEY, nom TEXT NOT NULL, nota TEXT NOT NULL, import REAL NOT NULL, cada TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS extres (
           id TEXT PRIMARY KEY, mes TEXT NOT NULL, concepte TEXT NOT NULL,
           import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);
@@ -113,6 +114,7 @@ export class Caja extends DurableObject {
       extres: this.sql.exec('SELECT id, mes, concepte, import, recurrent FROM extres ORDER BY mes, concepte').toArray(),
       rebut: Number(this.leer('economia_rebut') ?? 0), url: this.leer('economia_url') ?? '',
       connectat: this.leer('economia_script') === '1',
+      quotes: this.sql.exec('SELECT id, nom, nota, import, cada FROM quotes ORDER BY nom').toArray(),
       pis: Number(this.leer('economia_pis') ?? 0),
       hipoteca: JSON.parse(this.leer('economia_hipoteca') ?? 'null'),
     };
@@ -140,6 +142,8 @@ export class Caja extends DurableObject {
   // Valor del pis: s'ensenya a part, no se suma al total.
   posaPis(valor) { this.poner('economia_pis', valor); }
   posaHipoteca(h) { this.poner('economia_hipoteca', JSON.stringify(h)); }
+  desarQuota(id, q) { this.sql.exec('INSERT OR REPLACE INTO quotes VALUES (?, ?, ?, ?, ?)', id, q.nom, q.nota, q.import, q.cada); }
+  treureQuota(id) { this.sql.exec('DELETE FROM quotes WHERE id = ?', id); }
   treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
 
   ergon() {
@@ -409,6 +413,14 @@ export default {
     }
     if (ruta === 'POST /economia/clau') return responder({ clau: await caja.novaClau('economia') });
     if (ruta === 'POST /economia/full') return responder(...await rebre(peticion, caja, false));
+    const [, accioQuota, quota] = ruta.match(/^(PUT|DELETE) \/economia\/quotes\/([0-9a-f-]{36})$/) ?? [];
+    if (accioQuota === 'DELETE') { await caja.treureQuota(quota); return responder(await caja.economia()); }
+    if (accioQuota === 'PUT') {
+      const q = await cuerpo(), text = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
+      if (!text(q?.nom, 60) || typeof q.import !== 'number' || !(q.import > 0 && q.import <= 1e6) || !['mes', 'any'].includes(q.cada)) return responder({ error: 'datos' }, 400);
+      await caja.desarQuota(quota, { nom: text(q.nom, 60), nota: text(q.nota, 80), import: q.import, cada: q.cada });
+      return responder(await caja.economia());
+    }
     const [, accio, extra] = ruta.match(/^(PUT|DELETE) \/economia\/extres\/([0-9a-f-]{36})$/) ?? [];
     if (accio === 'DELETE') { await caja.treureExtra(extra); return responder(await caja.economia()); }
     if (accio === 'PUT') {
