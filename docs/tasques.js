@@ -195,13 +195,67 @@ function crearTasques({ pedir, caducada, nota }) {
     c.replaceChildren(l.length ? ul : el('p', '', 'No tens res pendent per avui.'), peu);
   }
 
+  // Cada tasca tancada és experiència. Per passar del nivell n al següent en calen 5·n.
+  const nivellDe = (xp) => { const n = Math.floor((1 + Math.sqrt(1 + 1.6 * xp)) / 2), base = 5 * n * (n - 1) / 2; return { n, dins: xp - base, cal: 5 * n }; };
+  let nivellVist = null;
+  function nivell() {
+    $('nivell').hidden = !d.connectat || $('nivell').parentElement.querySelector('.saludo').hidden;
+    if (!d.connectat) return;
+    const v = nivellDe(d.marques.total), falta = v.cal - v.dins;
+    if (nivellVist !== null && v.n > nivellVist) nota(`Has pujat al nivell ${v.n}!`);
+    nivellVist = v.n;
+    $('ni-titol').textContent = v.n; $('ni-barra').style.setProperty('--p', `${v.dins / v.cal * 100}%`);
+    $('ni-falta').textContent = `${falta === 1 ? 'Falta 1 tasca' : `Falten ${falta} tasques`} per al nivell ${v.n + 1}. En portes ${d.marques.total.toLocaleString('ca-ES')}.`;
+
+    const quans = [...d.antigues, ...d.fetes.map((f) => f.quan)].map((q) => new Date(q)), per = new Map(), setm = Array(7).fill(0), hores = Array(24).fill(0);
+    for (const q of quans) { const c = clau(q); per.set(c, (per.get(c) ?? 0) + 1); setm[(q.getDay() + 6) % 7]++; hores[q.getHours()]++; }
+    const fites = [];
+    if (per.size) {
+      const [millor, n] = [...per].reduce((a, b) => (b[1] > a[1] ? b : a));
+      const sm = setm.indexOf(Math.max(...setm)), franja = hores.map((_, h) => hores[h] + hores[(h + 1) % 24]), h = franja.indexOf(Math.max(...franja));
+      fites.push(['Dia rècord', `${n} tasques`, nomDia(millor)],
+        ['El teu dia fort', ['Dilluns', 'Dimarts', 'Dimecres', 'Dijous', 'Divendres', 'Dissabte', 'Diumenge'][sm], `${Math.round(setm[sm] / quans.length * 100)} % del que tanques`],
+        ['Hora punta', `De ${h} a ${(h + 2) % 24} h`, `${franja[h]} tasques tancades`]);
+    }
+    if (d.repetides[0]) fites.push(['La que més repeteixes', net(d.repetides[0].text), `${d.repetides[0].vegades} vegades`]);
+    $('ni-fites').replaceChildren(...fites.map(([t, a, b]) => { const x = el('div'); x.append(el('dt', '', t), el('dd', '', a), el('dd', '', b)); return x; }));
+    $('ni-nota').textContent = d.complet ? `Des del ${deClau(clau(new Date(d.complet))).toLocaleDateString('ca-ES', { day: 'numeric', month: 'long' })} hi surt tot. Abans, només les que no es repeteixen.` : '';
+    mapa(per);
+  }
+  function mapa(per) {
+    const caixa = $('ni-mapa'); caixa.replaceChildren();
+    const w = caixa.clientWidth;
+    if (!w || !per.size) return;
+    const avui = deClau(mes(0)), primer = deClau([...per.keys()].sort()[0]), dl = (x) => { const y = new Date(x); y.setDate(y.getDate() - (y.getDay() + 6) % 7); return y; };
+    const e = 28, totes = Math.round((dl(avui) - dl(primer)) / 6048e5) + 1, caben = Math.floor((w - e) / 20), n = Math.max(8, Math.min(totes, caben)), pas = Math.min(34, (w - e) / n), c = pas - 4, dalt = 20;
+    const max = Math.max(...per.values()), g = svg('svg', { width: w, height: dalt + pas * 7, viewBox: `0 0 ${w} ${dalt + pas * 7}`, role: 'group', 'aria-label': 'Tasques tancades cada dia' });
+    const t = el('div', 'etiqueta'); t.hidden = true;
+    ['dl', 'dc', 'dv', 'dg'].forEach((x, k) => g.append(svg('text', { x: 0, y: dalt + pas * (k * 2 + .5) + 4 }, x)));
+    const ini = dl(avui); ini.setDate(ini.getDate() - 7 * (n - 1));
+    let mesVist = -1, ultim = -99;
+    for (let k = 0; k < n * 7; k++) {
+      const x = new Date(ini); x.setDate(ini.getDate() + k);
+      if (x > avui) break;
+      const q = clau(x), v = per.get(q) ?? 0, col = Math.floor(k / 7), px = e + col * pas, py = dalt + (k % 7) * pas;
+      if (k % 7 === 0 && x.getMonth() !== mesVist) { mesVist = x.getMonth(); if (px - ultim > 34 && px < w - 24) { g.append(svg('text', { x: px, y: 11 }, x.toLocaleDateString('ca-ES', { month: 'short' }).replace('.', ''))); ultim = px; } }
+      const cel = svg('rect', { x: px, y: py, width: c, height: c, rx: Math.min(6, c / 4), class: `q${v ? Math.min(4, Math.ceil(v / max * 4)) : 0}`, role: 'img', 'aria-label': `${nomDia(q)}: ${v}` });
+      cel.addEventListener('pointerenter', () => {
+        t.replaceChildren(el('b', '', `${v} ${v === 1 ? 'tasca' : 'tasques'}`), el('span', '', nomDia(q))); t.hidden = false;
+        t.style.left = `${Math.max(0, Math.min(w - t.offsetWidth, px + c / 2 - t.offsetWidth / 2))}px`; t.style.top = `${py - t.offsetHeight - 6}px`;
+      });
+      cel.addEventListener('pointerleave', () => { t.hidden = true; });
+      g.append(cel);
+    }
+    caixa.append(g, t);
+  }
+
   function pinta() {
     document.body.classList.toggle('sense-tq', !d.connectat);
     $('tq-connecta').hidden = d.connectat;
-    if (!d.connectat) { $('tq-clau-avis').textContent = d.avis ?? ''; inici(); return; }
+    if (!d.connectat) { $('tq-clau-avis').textContent = d.avis ?? ''; inici(); nivell(); return; }
     $('tq-estat').textContent = `Sincronitzat a les ${new Date(carregat).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' })}.`;
     document.querySelectorAll('#tq-vistes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vista === vista));
-    llista(); resum(); inici(); grafic();
+    llista(); resum(); inici(); grafic(); nivell();
   }
 
   // Fitxa per afegir i editar
@@ -274,20 +328,21 @@ function crearTasques({ pedir, caducada, nota }) {
     try { d = await pedir('DELETE', '/todoist/clau'); pinta(); } catch (e) { if (!caducada(e)) nota(motiu(e)); }
   });
 
+  function dibuixa() { if (d) { grafic(); nivell(); } else $('nivell').hidden = true; }
   let amplada = 0;
-  addEventListener('resize', () => { if (innerWidth !== amplada) { amplada = innerWidth; grafic(); } });
+  addEventListener('resize', () => { if (innerWidth !== amplada) { amplada = innerWidth; dibuixa(); } });
   const refresca = () => { if (viu && !document.hidden && Date.now() - carregat > 60e3 && !$('tasca').open) carrega(); };
   document.addEventListener('visibilitychange', refresca);
   setInterval(refresca, 5 * 60e3);
 
   return {
     obre() { viu = true; $('rt-cos').replaceChildren(el('p', 'gris', 'Carregant les tasques…')); carrega(); },
-    dibuixa: grafic,
+    dibuixa,
     buida() {
-      viu = false; torn++; d = null; carregat = 0; enCurs.clear();
+      viu = false; torn++; d = null; carregat = 0; enCurs.clear(); nivellVist = null;
       if ($('tasca').open) $('tasca').close();
-      for (const id of ['tq-llista', 'tq-dades', 'tq-projectes', 'tq-fetes', 'tq-grafic', 'rt-cos', 't-projecte']) $(id).replaceChildren();
-      for (const id of ['tq-avui', 'tq-avui-text', 'tq-grafic-text', 'tq-estat']) $(id).textContent = '';
+      for (const id of ['tq-llista', 'tq-dades', 'tq-projectes', 'tq-fetes', 'tq-grafic', 'ni-mapa', 'ni-fites', 'rt-cos', 't-projecte']) $(id).replaceChildren();
+      for (const id of ['tq-avui', 'tq-avui-text', 'tq-grafic-text', 'tq-estat', 'ni-titol', 'ni-falta', 'ni-nota']) $(id).textContent = '';
       for (const id of ['tq-nova', 'tq-clau', 't-text', 't-nota']) $(id).value = '';
     },
   };

@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { verificar } from './totp.js';
 import { llegir } from './full.js';
+import { netejaErgon } from './ergon-net.js';
 import { ErrorTodoist, ID, activitat, arxiu, camps, client, estat, fetesDe } from './todoist.js';
 
 const SESION = 12 * 3600e3;
@@ -35,7 +36,8 @@ export class Caja extends DurableObject {
           id TEXT PRIMARY KEY, mes TEXT NOT NULL, concepte TEXT NOT NULL,
           import REAL NOT NULL, recurrent INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS fetes (
-          id TEXT PRIMARY KEY, quan TEXT NOT NULL, text TEXT NOT NULL, projecte TEXT NOT NULL);`);
+          id TEXT PRIMARY KEY, quan TEXT NOT NULL, text TEXT NOT NULL, projecte TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS ergon_fotos (id TEXT PRIMARY KEY, dades BLOB NOT NULL);`);
       if (!this.leer('nombre') && env.SEMILLA) {
         const s = JSON.parse(env.SEMILLA);
         (s.proyectos ?? []).forEach((p, i) => this.guardar(crypto.randomUUID(), p, i));
@@ -119,20 +121,44 @@ export class Caja extends DurableObject {
     if (url) this.poner('economia_url', url);
     if (script) this.poner('economia_script', '1');
   }
-  async novaClau() {
+  // Claus que només permeten enviar dades: una per al full i una per a Ergon.
+  async novaClau(qui) {
     const clau = hex(crypto.getRandomValues(new Uint8Array(32)));
-    this.poner('economia_clau', hex(await hash(clau)));
-    this.poner('economia_script', '0');
+    this.poner(`${qui}_clau`, hex(await hash(clau)));
+    this.poner(`${qui}_script`, '0');
     return clau;
   }
-  async clauValida(clau) {
-    const bona = this.leer('economia_clau');
+  async clauValida(qui, clau) {
+    const bona = this.leer(`${qui}_clau`);
     return Boolean(bona) && iguales(hex(await hash(clau)), bona);
   }
   desarExtra(id, e) {
     this.sql.exec('INSERT OR REPLACE INTO extres VALUES (?, ?, ?, ?, ?)', id, e.mes, e.concepte, e.import, e.recurrent ? 1 : 0);
   }
   treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
+
+  ergon() {
+    const tenim = new Set(this.sql.exec('SELECT id FROM ergon_fotos').toArray().map((f) => f.id));
+    const d = JSON.parse(this.leer('ergon') ?? 'null');
+    return { connectat: Boolean(d), rebut: Number(this.leer('ergon_rebut') ?? 0), ...d, fotos: (d?.fotos ?? []).filter((f) => tenim.has(f.id)) };
+  }
+  // Desa el resum, treu les fotos que ja no hi són i diu quines falten.
+  rebreErgon(d) {
+    this.poner('ergon', JSON.stringify(d)); this.poner('ergon_rebut', Date.now()); this.poner('ergon_script', '1');
+    const volem = d.fotos.map((f) => f.id), tenim = this.sql.exec('SELECT id FROM ergon_fotos').toArray().map((f) => f.id);
+    for (const id of tenim) if (!volem.includes(id)) this.sql.exec('DELETE FROM ergon_fotos WHERE id = ?', id);
+    return volem.filter((id) => !tenim.includes(id));
+  }
+  posaFotoErgon(id, dades) {
+    if (!JSON.parse(this.leer('ergon') ?? 'null')?.fotos.some((f) => f.id === id)) return false;
+    this.sql.exec('INSERT OR REPLACE INTO ergon_fotos VALUES (?, ?)', id, dades);
+    return true;
+  }
+  fotoErgon(id) { return this.sql.exec('SELECT dades FROM ergon_fotos WHERE id = ?', id).toArray()[0]?.dades ?? null; }
+  oblidaErgon() {
+    this.sql.exec("DELETE FROM ajustes WHERE clave IN ('ergon', 'ergon_rebut', 'ergon_script', 'ergon_clau')");
+    this.sql.exec('DELETE FROM ergon_fotos');
+  }
 
   // Todoist: la clau, i l'historial del que s'ha tancat (Todoist no el conserva per sempre).
   todoist() {
@@ -160,6 +186,14 @@ export class Caja extends DurableObject {
   }
   fetes(des) {
     return this.sql.exec('SELECT quan, text, projecte FROM fetes WHERE quan >= ? ORDER BY quan DESC', des).toArray();
+  }
+
+  // Per a les mètriques: només les hores de les antigues, i les tasques que més s'han repetit.
+  antigues(des, fins) {
+    return {
+      antigues: this.sql.exec('SELECT quan FROM fetes WHERE quan >= ? AND quan < ? ORDER BY quan', des, fins).toArray().map((f) => f.quan),
+      repetides: this.sql.exec("SELECT text, count(*) AS vegades FROM fetes WHERE quan >= ? AND text <> '' GROUP BY text HAVING vegades > 1 ORDER BY vegades DESC, text LIMIT 3", des).toArray(),
+    };
   }
 
   plan() {
@@ -254,7 +288,8 @@ async function todoist(ruta, cuerpo, caja, env) {
     let historial = null;
     // Si l'activitat falla (el pla gratuït la limita), la resta funciona igual.
     const [dades] = await Promise.all([estat(t), posaAlDia(caja, t, c).catch((e) => { historial = e instanceof ErrorTodoist ? e.status : 500; })]);
-    return [{ connectat: true, historial, complet: (await caja.todoist()).complet, ...dades, fetes: await caja.fetes(iso(Date.now() - 35 * DIA)) }, 200];
+    return [{ connectat: true, historial, complet: (await caja.todoist()).complet, ...dades, fetes: await caja.fetes(iso(Date.now() - 35 * DIA)),
+      ...await caja.antigues(iso(Date.now() - 365 * DIA), iso(Date.now() - 35 * DIA)) }, 200];
   }
   if (ruta === 'POST /todoist/tasques') {
     const cos = camps(await cuerpo(), true);
@@ -297,8 +332,26 @@ export default {
     if (peticion.method === 'POST' && new URL(peticion.url).pathname === '/economia/script') {
       const clau = (peticion.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
       const caja = env.CAJA.get(env.CAJA.idFromName('jl'));
-      if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida(clau))) return responder({ error: 'clau' }, 401);
+      if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida('economia', clau))) return responder({ error: 'clau' }, 401);
       return responder(...await rebre(peticion, caja, true));
+    }
+    // El programa del PC que llegeix Ergon: igual, amb la seva pròpia clau.
+    const [, fotoErgon] = new URL(peticion.url).pathname.match(/^\/ergon\/script(?:\/foto\/([0-9a-f]{32}))?$/) ?? [null, null];
+    if ((peticion.method === 'PUT' && fotoErgon) || (peticion.method === 'POST' && new URL(peticion.url).pathname === '/ergon/script')) {
+      const clau = (peticion.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+      const caja = env.CAJA.get(env.CAJA.idFromName('jl'));
+      if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida('ergon', clau))) return responder({ error: 'clau' }, 401);
+      if (Number(peticion.headers.get('Content-Length') ?? 0) > MAX_FOTO) return responder({ error: 'gran' }, 413);
+      const dades = await peticion.arrayBuffer();
+      if (dades.byteLength > MAX_FOTO) return responder({ error: 'gran' }, 413);
+      if (fotoErgon) {
+        const [a, b, c] = new Uint8Array(dades);
+        if (a !== 0xff || b !== 0xd8 || c !== 0xff) return responder({ error: 'foto' }, 400);
+        return await caja.posaFotoErgon(fotoErgon, dades) ? responder({ ok: true }) : responder({ error: 'foto' }, 404);
+      }
+      let d = null;
+      try { d = netejaErgon(JSON.parse(new TextDecoder().decode(dades))); } catch { /* no és JSON */ }
+      return d ? responder({ falten: await caja.rebreErgon(d) }) : responder({ error: 'format' }, 400);
     }
     if (peticion.headers.get('Origin') !== env.ORIGEN) return responder({ error: 'origen' }, 403);
     // Si falta alguna clave, se cierra todo en vez de abrirse.
@@ -335,7 +388,7 @@ export default {
     }
 
     if (ruta === 'GET /economia') return responder(await caja.economia());
-    if (ruta === 'POST /economia/clau') return responder({ clau: await caja.novaClau() });
+    if (ruta === 'POST /economia/clau') return responder({ clau: await caja.novaClau('economia') });
     if (ruta === 'POST /economia/full') return responder(...await rebre(peticion, caja, false));
     const [, accio, extra] = ruta.match(/^(PUT|DELETE) \/economia\/extres\/([0-9a-f-]{36})$/) ?? [];
     if (accio === 'DELETE') { await caja.treureExtra(extra); return responder(await caja.economia()); }
@@ -346,6 +399,15 @@ export default {
         return responder({ error: 'extra' }, 400);
       await caja.desarExtra(extra, { mes: d.mes, concepte, import: d.import, recurrent: d.recurrent === true });
       return responder(await caja.economia());
+    }
+
+    if (ruta === 'GET /ergon') return responder(await caja.ergon());
+    if (ruta === 'POST /ergon/clau') return responder({ clau: await caja.novaClau('ergon') });
+    if (ruta === 'DELETE /ergon') { await caja.oblidaErgon(); return responder(await caja.ergon()); }
+    const [, fotoE] = ruta.match(/^GET \/ergon\/foto\/([0-9a-f]{32})$/) ?? [];
+    if (fotoE) {
+      const dades = await caja.fotoErgon(fotoE);
+      return dades ? new Response(dades, { headers: { ...cabeceras, 'Content-Type': 'image/jpeg' } }) : responder({ error: 'foto' }, 404);
     }
 
     if (/ \/todoist(\/|$)/.test(ruta)) {

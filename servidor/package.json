@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "wrangler dev --port 8787",
     "test": "node --test",
-    "publicar": "node publicar.mjs"
+    "publicar": "node publicar.mjs",
+    "ergon": "node --disable-warning=ExperimentalWarning --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ergon.mjs"
   },
   "devDependencies": {
     "qrcode": "^1.5.4",

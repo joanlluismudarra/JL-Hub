@@ -11,7 +11,7 @@
 <title>Hub</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="fuentes/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=7">
+<link rel="stylesheet" href="estilo.css?v=8">
 </head>
 <body class="fuera">
 <svg hidden><symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.300 4v16M14.700 4v16M4 9.300h16M4 14.700h16"/></symbol><symbol id="i-hecho" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-tasques" viewBox="0 0 24 24"><path d="m3.500 6.500 1.500 1.500 3-3M3.500 16.500 5 18l3-3M12 7h9M12 17h9"/></symbol><symbol id="i-economia" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/></symbol><symbol id="i-vision" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.500"/></symbol><symbol id="i-prioridades" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol><symbol id="i-propositos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol><symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol><symbol id="i-proyectos" viewBox="0 0 24 24"><path d="m12 3 8.500 4.500L12 12 3.500 7.500ZM3.500 12 12 16.500 20.500 12M3.500 16.500 12 21l8.500-4.500"/></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></symbol><symbol id="i-vitalidad" viewBox="0 0 24 24"><path d="M12 8c-2-2.500-7-2-7 3.500C5 16 8.500 21 12 19.500 15.500 21 19 16 19 11.500 19 6 14 5.500 12 8ZM12 8c0-2 1-4 3.500-5"/></symbol><symbol id="i-inteligencia" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2ZM12 6v14"/></symbol><symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol></svg>
@@ -57,9 +57,34 @@
         <div id="dias"></div>
       </section>
 
+      <section class="panel salut" data-en="inicio" aria-labelledby="sa-titol">
+        <h2 id="sa-titol">Com estic</h2>
+        <div id="sa-connecta" hidden><p>Porta aquí el pes, el greix, la força i les fotos que tens a Ergon.</p><button id="sa-clau" class="fuerte">Connecta Ergon</button></div>
+        <div id="sa-cos" hidden>
+          <div id="sa-fotos">
+            <div id="sa-marc"><img id="sa-foto" alt="">
+              <p><b id="sa-data"></b><span id="sa-pes"></span></p>
+              <div class="tira"><button id="sa-abans" class="redondo" aria-label="Foto anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><input id="sa-tira" type="range" min="0" max="0" step="1" aria-label="Data de la foto"><button id="sa-despres" class="redondo" aria-label="Foto següent"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div></div>
+            <button id="sa-amaga"></button>
+          </div>
+          <div class="sa-mig"><div id="sa-mesures" role="group" aria-label="Mesures"></div><div class="grafic" id="sa-grafic"></div></div>
+          <div id="sa-forca">
+            <div class="rang"><strong id="sa-rang"></strong><div><h3>Rang de força</h3><small id="sa-punts"></small></div></div>
+            <ul id="sa-parts"></ul><ul id="sa-progres"></ul><small id="sa-gimnas"></small>
+          </div>
+        </div>
+        <div id="sa-peu" hidden><small id="sa-estat"></small><button id="sa-desconnecta">Desconnecta</button></div>
+      </section>
+
       <section class="panel resum-tq" data-en="inicio" aria-labelledby="rt-titol">
         <div class="cabecera"><h2 id="rt-titol">Tasques d’avui</h2><button data-ir="tasques" class="redondo" aria-label="Obre Tasques"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div>
         <div id="rt-cos"></div>
+      </section>
+
+      <section class="panel nivell" id="nivell" data-en="inicio" aria-labelledby="ni-titol">
+        <div class="ni-nivell"><p>Nivell</p><h2 id="ni-titol"></h2><div id="ni-barra" aria-hidden="true"></div><p id="ni-falta"></p></div>
+        <div class="ni-mapa"><h3>El teu rastre</h3><div class="grafic" id="ni-mapa"></div><p id="ni-nota"></p></div>
+        <dl id="ni-fites"></dl>
       </section>
 
       <section class="panel resum-eco" data-en="inicio" aria-labelledby="re-titol">
@@ -72,10 +97,6 @@
         <ul><li><button data-ir="plan"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span><b>Pla 2027</b><small id="mision-plan">En marxa</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="vision"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span><b>Vision board</b><small>Següent</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span><b>Prioritats</b><small>Bloquejada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="propositos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span><b>Propòsits</b><small>Bloquejada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span><b>El meu dia a dia</b><small>Bloquejada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li></ul>
       </section>
 
-      <section class="panel personaje" data-en="inicio">
-        <h2>El teu personatge</h2>
-        <ul><li class="fuerza"><svg class="i" aria-hidden="true"><use href="#i-fuerza"/></svg><div><b>Força</b><small>Esport</small></div><i class="barra"></i><small>Encara sense dades</small></li><li class="vitalidad"><svg class="i" aria-hidden="true"><use href="#i-vitalidad"/></svg><div><b>Vitalitat</b><small>Nutrició</small></div><i class="barra"></i><small>Encara sense dades</small></li><li class="inteligencia"><svg class="i" aria-hidden="true"><use href="#i-inteligencia"/></svg><div><b>Intel·ligència</b><small>Lectura</small></div><i class="barra"></i><small>Encara sense dades</small></li></ul>
-      </section>
 
       <section class="panel proyectos" data-en="inicio proyectos">
         <div class="cabecera"><h2>Projectes</h2><button id="nuevo" class="redondo" aria-label="Afegeix un projecte"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg></button></div>
@@ -192,6 +213,13 @@
     <div class="acciones"><button type="button" id="c-cancelar">Cancel·la</button><button type="button" id="c-seguir">Desa i continua</button><button class="fuerte">Desa</button></div>
   </form>
 </dialog>
+<dialog id="ergon" aria-labelledby="ergon-titol">
+  <h2 id="ergon-titol">Connecta Ergon</h2>
+  <ol><li>Copia aquesta clau.</li><li>Al PC on tens Ergon, obre un terminal a la carpeta <b>servidor</b> del hub i executa <b>npm run ergon -- connecta</b>.</li><li>Enganxa-hi la clau. Quan acabi, tanca aquesta finestra.</li></ol>
+  <input id="ergon-clau" readonly aria-label="Clau per a Ergon" autocomplete="off">
+  <p class="gris">La clau només permet enviar dades d’Ergon al hub, no llegir-les.</p>
+  <div class="acciones"><button id="ergon-tanca">Tanca</button><button id="ergon-copia" class="fuerte">Copia la clau</button></div>
+</dialog>
 <dialog id="tasca" aria-labelledby="tasca-titol">
   <form id="tasca-form" novalidate>
     <h2 id="tasca-titol"></h2>
@@ -227,10 +255,11 @@
   <div class="acciones"><button id="connexio-tanca">Tanca</button><button id="connexio-copia" class="fuerte">Copia l’script</button></div>
 </dialog>
 <noscript>Aquesta pàgina necessita JavaScript.</noscript>
-<script src="plan.js?v=7"></script>
-<script src="calcul.js?v=7"></script>
-<script src="economia.js?v=7"></script>
-<script src="tasques.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="plan.js?v=8"></script>
+<script src="calcul.js?v=8"></script>
+<script src="economia.js?v=8"></script>
+<script src="tasques.js?v=8"></script>
+<script src="salut.js?v=8"></script>
+<script src="app.js?v=8"></script>
 </body>
 </html>

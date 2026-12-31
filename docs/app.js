@@ -98,7 +98,7 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
-    plan.alejar(); economia.dibuixa(); tasques.dibuixa();
+    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa();
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
       $('pronto-titulo').textContent = $('titulo').textContent;
@@ -110,6 +110,7 @@
 
   const economia = crearEconomia({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor });
   const tasques = crearTasques({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a) });
+  const salut = crearSalut({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t) });
   const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
   // Entrada
@@ -122,7 +123,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     if ($('ficha').open) $('ficha').close();
-    plan.vaciar(); economia.buida(); tasques.buida();
+    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -213,6 +214,7 @@
     pintar(datos);
     plan.abrir(datos.nombre, datosPlan);
     economia.rep(datosEco);
+    salut.obre();
     tasques.obre(); // a part: si Todoist va lent, el hub no s'espera
     $('puerta').hidden = true;
     $('hub').hidden = false;
