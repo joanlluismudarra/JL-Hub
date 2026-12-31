@@ -31,3 +31,15 @@ function calculaEconomia({ comptes, mesos, extres }) {
   }
   return { mesos: llista, anys, titulars: de };
 }
+
+// Hipoteca de quota fixa: l'interès surt del capital, la quota i els anys. `ara` és el mes actual (AAAA-MM), que ja es compta com a pagat.
+function calculaHipoteca({ capital, quota, anys, primera }, ara) {
+  const num = (m) => Number(m.slice(0, 4)) * 12 + Number(m.slice(5)) - 1;
+  const n = anys * 12, k = Math.min(n, Math.max(0, num(ara) - num(primera) + 1)), ultim = num(primera) + n - 1;
+  let a = 0, b = .05;
+  for (let i = 0; i < 100; i++) { const r = (a + b) / 2; if (capital * r / (1 - (1 + r) ** -n) < quota) a = r; else b = r; }
+  const r = quota * n - capital < 1 ? 0 : (a + b) / 2;
+  const deute = k === n ? 0 : r ? capital * (1 + r) ** k - quota * ((1 + r) ** k - 1) / r : capital - quota * k;
+  return { quotes: n, pagades: k, falten: n - k, deute, tornat: capital - deute, interessos: quota * k - (capital - deute), interes: r * 1200,
+    ultima: `${Math.floor(ultim / 12)}-${String(ultim % 12 + 1).padStart(2, '0')}` };
+}

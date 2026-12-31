@@ -114,6 +114,7 @@ export class Caja extends DurableObject {
       rebut: Number(this.leer('economia_rebut') ?? 0), url: this.leer('economia_url') ?? '',
       connectat: this.leer('economia_script') === '1',
       pis: Number(this.leer('economia_pis') ?? 0),
+      hipoteca: JSON.parse(this.leer('economia_hipoteca') ?? 'null'),
     };
   }
   rebreFull(dades, url, script) {
@@ -138,6 +139,7 @@ export class Caja extends DurableObject {
   }
   // Valor del pis: s'ensenya a part, no se suma al total.
   posaPis(valor) { this.poner('economia_pis', valor); }
+  posaHipoteca(h) { this.poner('economia_hipoteca', JSON.stringify(h)); }
   treureExtra(id) { this.sql.exec('DELETE FROM extres WHERE id = ?', id); }
 
   ergon() {
@@ -395,6 +397,14 @@ export default {
       const valor = (await cuerpo())?.valor;
       if (typeof valor !== 'number' || !(valor >= 0 && valor <= 1e8)) return responder({ error: 'datos' }, 400);
       await caja.posaPis(valor);
+      return responder(await caja.economia());
+    }
+    if (ruta === 'PUT /economia/hipoteca') {
+      const h = await cuerpo(), n = (v, max) => typeof v === 'number' && v > 0 && v <= max;
+      // La quota ha de cobrir el capital; si no, no es podria acabar de pagar.
+      if (!n(h?.capital, 1e8) || !n(h.quota, 1e6) || !n(h.anys, 50) || !Number.isInteger(h.anys)
+        || !/^20\d\d-(0[1-9]|1[0-2])$/.test(h.primera) || h.quota * h.anys * 12 < h.capital || h.quota > h.capital * .05) return responder({ error: 'datos' }, 400);
+      await caja.posaHipoteca({ capital: h.capital, quota: h.quota, anys: h.anys, primera: h.primera });
       return responder(await caja.economia());
     }
     if (ruta === 'POST /economia/clau') return responder({ clau: await caja.novaClau('economia') });

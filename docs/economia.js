@@ -163,6 +163,30 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     if (!dades.extres.length) $('eco-extres').append(el('li', 'gris', 'Encara no n’hi ha cap.'));
   }
 
+  const avui = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
+  const tant = (n, d = 1) => `${n.toLocaleString('ca-ES', { minimumFractionDigits: d, maximumFractionDigits: d })} %`;
+  const temps = (m) => [[Math.floor(m / 12), 'any', 'anys'], [m % 12, 'mes', 'mesos']].filter(([n]) => n).map(([n, u, p]) => `${n} ${n === 1 ? u : p}`).join(' i ');
+  function hipoteca() {
+    const h = dades.hipoteca; $('hi-cos').hidden = !h; $('hi-buit').hidden = Boolean(h); $('hi-edita').textContent = h ? 'Edita' : 'Afegeix';
+    if (!h) return;
+    const x = calculaHipoteca(h, avui());
+    $('hi-tant').textContent = tant(x.pagades / x.quotes * 100);
+    $('hi-quotes').textContent = `${x.pagades} de ${x.quotes} quotes pagades. ${x.falten ? `En falten ${x.falten}: ${temps(x.falten)}.` : 'Ja és tota vostra!'}`;
+    $('hi-anys').setAttribute('aria-label', `${x.pagades} de ${x.quotes} quotes pagades`);
+    $('hi-anys').replaceChildren(...Array.from({ length: h.anys }, (_, i) => { const c = el('i'); c.style.setProperty('--p', `${Math.min(1, Math.max(0, x.pagades / 12 - i)) * 100}%`); return c; }));
+    $('hi-llegenda').textContent = `Cada bloc és un any de quotes. L’última, ${mesAny(x.ultima)}.`;
+    $('hi-part').hidden = !(dades.pis > x.deute);
+    if (dades.pis > x.deute) {
+      const v = dades.pis - x.deute, [a, b] = $('hi-barra').children;
+      $('hi-part-titol').textContent = `El ${tant(v / dades.pis * 100, 0)} del pis ja és vostre`;
+      a.style.flexGrow = v; b.style.flexGrow = x.deute;
+      $('hi-vostra').textContent = `Vostre: ${eur(v)}`; $('hi-banc').textContent = `Del banc: ${eur(x.deute)}`;
+    }
+    $('hi-dades').replaceChildren(...[['Quota de cada mes', eur(h.quota)], ['Pagat en quotes', eur(h.quota * x.pagades)], ['D’això, deute tornat', eur(x.tornat)], ['D’això, interessos', eur(x.interessos)], ['Deute pendent', eur(x.deute)], ['Deute tornat', tant(x.tornat / h.capital * 100)]]
+      .map(([k, q]) => { const d = el('div'); d.append(el('dt', '', k), el('dd', '', q)); return d; }));
+    $('hi-nota').textContent = `El deute i els interessos són estimats, amb un interès fix del ${tant(x.interes, 2)} deduït de la quota. La quota d’aquest mes ja es compta com a pagada.`;
+  }
+
   function dibuixa() {
     if (!r?.mesos.length) return;
     linia($('eco-linia')); barres();
@@ -177,6 +201,7 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     if (u.comparable) d.append(dada('Últim canvi', signe(u.canvi), u.canvi < 0));
     if (a?.mesos) d.append(dada(`Estalvi ${a.any}, sense la casa`, signe(a.sense), a.sense < 0));
     if (dades.pis) d.append(dada('Pis, a part del total', eur(dades.pis)));
+    if (dades.hipoteca) { const x = calculaHipoteca(dades.hipoteca, avui()); d.append(dada('Hipoteca, quotes pagades', tant(x.pagades / x.quotes * 100))); }
     c.replaceChildren(d, g);
   }
   function pinta() {
@@ -197,7 +222,7 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
     $('eco-pis-text').textContent = dades.pis ? 'A part, no sumat al total' : 'Posa-hi quant val';
     $('eco-anys').replaceChildren(...anys.map((y) => { const b = el('button', '', y); b.setAttribute('aria-pressed', y === any); b.addEventListener('click', () => { any = y; pinta(); }); return b; }));
     document.querySelectorAll('#eco-mode button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === mode));
-    resumAny(); comptes(); extres(); resumInici(); dibuixa();
+    resumAny(); comptes(); extres(); hipoteca(); resumInici(); dibuixa();
   }
   function rep(d) { dades = d; r = calculaEconomia(d); pinta(); }
   document.querySelectorAll('#eco-mode button').forEach((b) => b.addEventListener('click', () => { mode = b.dataset.mode; if (r) pinta(); }));
@@ -227,6 +252,24 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
   $('eco-pis').addEventListener('click', () => {
     $('pis-valor').value = dades.pis ? String(dades.pis).replace('.', ',') : ''; $('pis-avis').textContent = '';
     $('pis').showModal(); $('pis-valor').focus();
+  });
+  $('hi-edita').addEventListener('click', () => {
+    // La primera vegada, la quota i el mes surten de la despesa mensual que ja hi ha apuntada.
+    const q = dades.extres.find((x) => x.recurrent), h = dades.hipoteca ?? { quota: q?.import, primera: q?.mes, anys: 30 };
+    for (const k of ['capital', 'quota', 'anys']) $(`h-${k}`).value = h[k] ? String(h[k]).replace('.', ',') : '';
+    $('h-primera').value = h.primera ?? ''; $('h-avis').textContent = ''; $('hipoteca').showModal();
+  });
+  $('h-cancela').addEventListener('click', () => $('hipoteca').close());
+  $('hipoteca-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const [capital, quota, anys] = ['capital', 'quota', 'anys'].map((k) => llegeixImport($(`h-${k}`).value)), primera = $('h-primera').value, b = $('hipoteca-form').querySelector('.fuerte');
+    const avis = !(capital > 0 && quota > 0) ? 'Escriu els diners prestats i la quota.' : !(Number.isInteger(anys) && anys > 0 && anys <= 50) ? 'Escriu els anys, de l’1 al 50.'
+      : !/^20\d\d-\d\d$/.test(primera) ? 'Tria el mes amb el format 2027-01.' : quota * anys * 12 < capital ? 'Amb aquesta quota i aquests anys no s’arriba a tornar el que us van deixar.' : quota > capital * .05 ? 'La quota és massa alta per a aquest import. Revisa les xifres.' : '';
+    $('h-avis').textContent = avis; if (avis) return;
+    b.disabled = true;
+    try { rep(await pedir('PUT', '/economia/hipoteca', { capital, quota, anys, primera })); $('hipoteca').close(); }
+    catch (err) { if (!caducada(err)) $('h-avis').textContent = 'No s’ha desat. Comprova la connexió i torna-ho a provar.'; }
+    finally { b.disabled = false; }
   });
   $('pis-cancela').addEventListener('click', () => $('pis').close());
   $('pis-form').addEventListener('submit', async (e) => {
@@ -295,10 +338,10 @@ function envia() {
   return {
     rep, dibuixa,
     buida() {
-      for (const d of ['extra', 'connexio', 'pis']) if ($(d).open) $(d).close();
-      dades = r = any = null; $('connexio-script').value = $('pis-valor').value = '';
-      for (const id of ['eco-linia', 'eco-barres', 'eco-taula', 'eco-comptes', 'eco-barra', 'eco-extres', 're-cos', 'eco-any-dades']) $(id).replaceChildren();
-      for (const id of ['eco-total', 'eco-quan', 'eco-any-xifra', 'eco-any-text', 'eco-any-nota', 'eco-estat', 'eco-pis-valor', 'eco-pis-text']) $(id).textContent = '';
+      for (const d of ['extra', 'connexio', 'pis', 'hipoteca']) if ($(d).open) $(d).close();
+      dades = r = any = null; $('connexio-script').value = $('pis-valor').value = $('h-capital').value = $('h-quota').value = $('h-anys').value = $('h-primera').value = '';
+      for (const id of ['eco-linia', 'eco-barres', 'eco-taula', 'eco-comptes', 'eco-barra', 'eco-extres', 're-cos', 'eco-any-dades', 'hi-anys', 'hi-dades']) $(id).replaceChildren();
+      for (const id of ['eco-total', 'eco-quan', 'eco-any-xifra', 'eco-any-text', 'eco-any-nota', 'eco-estat', 'eco-pis-valor', 'eco-pis-text', 'hi-tant', 'hi-quotes', 'hi-llegenda', 'hi-part-titol', 'hi-vostra', 'hi-banc', 'hi-nota']) $(id).textContent = '';
       $('eco-full').removeAttribute('href');
     },
   };

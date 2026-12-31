@@ -5,8 +5,8 @@ import { runInNewContext } from 'node:vm';
 import { llegir, mes, numero } from '../src/full.js';
 
 test('imports en format anglès i europeu', () => {
-  for (const [t, n] of [['€1,793.00', 1793], ['1.793,50 €', 1793.5], ['€94.62', 94.62], ['-€45.00', -45], ['€284,000.000', 284000],
-    ['1.793', 1793], ['€100,890.490', 100890.49], ['---', null], ['', null], ['0', 0]]) assert.equal(numero(t), n, t);
+  for (const [t, n] of [['€1,793.00', 1793], ['1.793,50 €', 1793.5], ['€94.62', 94.62], ['-€45.00', -45], ['€123,000.000', 123000],
+    ['1.793', 1793], ['€123,456.780', 123456.78], ['---', null], ['', null], ['0', 0]]) assert.equal(numero(t), n, t);
 });
 test('mesos en anglès, català i castellà', () => {
   assert.equal(mes('December/2026'), '2026-12'); assert.equal(mes('Gener/2027'), '2027-01');

@@ -58,6 +58,10 @@ assert.equal((await p('PUT', '/economia/pis', { cuerpo: { valor: 1 } })).s, 401)
 assert.equal((await p('PUT', '/economia/pis', { sesion, cuerpo: { valor: -1 } })).s, 400);
 assert.equal((await p('PUT', '/economia/pis', { sesion, cuerpo: { valor: 100000 } })).d.pis, 100000);
 assert.equal((await p('GET', '/economia', { sesion })).d.pis, 100000); ok('desa el valor del pis');
+const hip = { capital: 100000, quota: 500, anys: 20, primera: '2026-05' };
+assert.equal((await p('PUT', '/economia/hipoteca', { cuerpo: hip })).s, 401);
+for (const mal of [{ quota: 100 }, { anys: 2.5 }, { primera: '2026-13' }, { capital: 'x' }]) assert.equal((await p('PUT', '/economia/hipoteca', { sesion, cuerpo: { ...hip, ...mal } })).s, 400);
+assert.deepEqual((await p('PUT', '/economia/hipoteca', { sesion, cuerpo: hip })).d.hipoteca, hip); ok('desa la hipoteca');
 const erg = async (clau, m, r, body) => { const x = await fetch(B + r, { method: m, headers: { Authorization: `Bearer ${clau}` }, body }); return { s: x.status, d: await x.json().catch(() => null) }; };
 const fid = 'a'.repeat(32), res = { mesures: [{ data: '2026-01-01', weight: 70, dolent: 'x' }], forca: null, fotos: [{ id: fid, data: '2026-01-01' }] };
 assert.equal((await p('GET', '/ergon')).s, 401); assert.equal((await p('GET', `/ergon/foto/${fid}`)).s, 401); ok('sense sessió no hi ha salut ni fotos');

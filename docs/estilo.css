@@ -232,7 +232,7 @@ table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,t
 #re-cos{display:grid;grid-template-columns:minmax(0,1.700fr) minmax(0,1fr);gap:28px;align-items:center}#re-cos .grafic{margin:0}
 .dades{display:flex;flex-wrap:wrap;gap:14px 40px}.dades b{display:block;font-size:30px;letter-spacing:-.03em;line-height:1.2}
 #connexio ol{padding-left:22px;margin:0 0 14px;display:grid;gap:8px}#connexio textarea{font:13px/1.45 ui-monospace,Consolas,monospace;margin-bottom:10px}
-#extra-avis,#pis-avis{color:#c02a18}#extra-avis:empty,#pis-avis:empty{display:none}#extra-esborra{margin-right:auto;color:#c02a18;padding-left:0}
+#extra-avis,#pis-avis,#h-avis{color:#c02a18}#extra-avis:empty,#pis-avis:empty,#h-avis:empty{display:none}#extra-esborra{margin-right:auto;color:#c02a18;padding-left:0}
 @media(max-width:1240px){.eco-any,.eco-mesos,.eco-comptes,.eco-extres{grid-column:span 12}.eco-any dl{margin-top:0}}
 @media(max-width:900px){
   /* Al mòbil el menú només porta el que ja funciona, amb nom. La resta s'obre des de Missions. */
@@ -329,3 +329,15 @@ select{font:inherit;color:inherit;height:50px;border:2px solid var(--linea);bord
 #eco-pis{display:flex;justify-content:space-between;align-items:center;gap:16px;width:100%;max-width:440px;margin-top:16px;padding:14px 18px;border-radius:20px;background:var(--amarillo);text-align:left}
 #eco-pis b{display:block;font-weight:600}#eco-pis small{color:#3d4358}#eco-pis strong{font-size:22px;font-weight:600;letter-spacing:-.03em;white-space:nowrap}
 .sense-eco #eco-pis{display:none}
+
+/* La casa i la hipoteca */
+.eco-casa{grid-column:span 12}.sense-eco .eco-casa{display:none}
+#hi-cos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 44px;margin-top:10px}#hi-cos[hidden]{display:none}#hi-cos>small{grid-column:1/-1}
+#hi-anys{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;margin:18px 0 10px}
+#hi-anys i{height:30px;border-radius:9px;background:linear-gradient(90deg,var(--azul) var(--p),#e6e9f1 var(--p))}
+#hi-part h3{font-size:19px}#hi-barra{display:flex;gap:2px;height:22px;margin:12px 0 8px}#hi-barra i{flex-basis:0;border-radius:6px;background:#e6e9f1}#hi-barra i:first-child{background:var(--azul)}
+.parts{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 16px;font-weight:500}
+#hi-dades{margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}#hi-dades div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--linea)}
+#hi-dades dt{color:var(--gris)}#hi-dades dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:1240px){#hi-dades{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){#hi-cos{grid-template-columns:minmax(0,1fr);gap:24px}#hi-anys i{height:24px;border-radius:7px}}
