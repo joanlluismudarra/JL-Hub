@@ -91,9 +91,6 @@
   $('despues').addEventListener('click', () => { mes.setMonth(mes.getMonth() + 1); calendario(); });
 
   // Secciones
-  const PRONTO = {
-    dia: 'Aquí veuràs el resum de cada jornada. És l’última missió d’aquesta llista.',
-  };
   function ir(vista) {
     document.querySelectorAll('[data-en]').forEach((s) => { s.hidden = !s.dataset.en.split(' ').includes(vista); });
     document.querySelectorAll('nav [data-ir]').forEach((b) => {
@@ -106,11 +103,6 @@
     $('full-mes').querySelectorAll('[data-ir]').forEach((b) => { if (b.dataset.ir === vista) { dins = true; b.setAttribute('aria-current', 'page'); } else b.removeAttribute('aria-current'); });
     $('mes-seccions').classList.toggle('aqui', dins);
     plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa(); llistes.dibuixa(vista); visio.dibuixa(vista);
-    if (PRONTO[vista]) {
-      $('pronto-icono').setAttribute('href', `#i-${vista}`);
-      $('pronto-titulo').textContent = $('titulo').textContent;
-      $('pronto-texto').textContent = PRONTO[vista];
-    }
     scrollTo(0, 0);
   }
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
