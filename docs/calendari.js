@@ -19,6 +19,9 @@ function crearCalendari({ pedir, caducada, nota, servidor, tasques, canvia }) {
   const amagat = (nom) => (desats() ? amagats().has(nom) : nom === 'Todoist');
   const veuTasques = () => !amagat('\u0000tasques');
 
+  // El calendari principal de Google es diu com el correu.
+  const nomCal = (nom) => (nom.includes('@') ? 'Personal' : nom);
+
   function index() {
     per = new Map();
     if (!d?.connectat) return;
@@ -27,7 +30,7 @@ function crearCalendari({ pedir, caducada, nota, servidor, tasques, canvia }) {
       if (amagat(c.nom)) continue;
       const tot = a.i.length === 10, i = tot ? null : new Date(a.i), f = tot ? null : new Date(a.f);
       const primer = tot ? a.i : clau(i), ultim = tot ? (a.f > a.i ? mou(a.f, -1) : a.i) : clau(new Date(Math.max(+i, f - 1)));
-      const x = { ...a, tot, color: c.color, calendari: c.nom, inici: i, fi: f, primer, ultim };
+      const x = { ...a, tot, color: c.color, calendari: nomCal(c.nom), inici: i, fi: f, primer, ultim };
       for (let q = primer, k = 0; q <= ultim && k < 400; q = mou(q, 1), k++) { if (!per.has(q)) per.set(q, []); per.get(q).push(x); }
     }
     const ordre = (a, q) => (a.tot || a.primer < q ? 0 : +a.inici);
@@ -94,7 +97,7 @@ function crearCalendari({ pedir, caducada, nota, servidor, tasques, canvia }) {
       });
       return b;
     };
-    $('ca-filtres').replaceChildren(...(d?.connectat ? d.calendaris.map((c) => boto(c.nom, c.nom, c.color)) : []), ...(tasques.connectat() ? [boto('\u0000tasques', 'Tasques de Todoist', TODOIST)] : []));
+    $('ca-filtres').replaceChildren(...(d?.connectat ? d.calendaris.map((c) => boto(c.nom, nomCal(c.nom), c.color)) : []), ...(tasques.connectat() ? [boto('\u0000tasques', 'Tasques de Todoist', TODOIST)] : []));
   }
   function inici() {
     const c = $('ra-cos'), q = avui();
@@ -112,7 +115,7 @@ function crearCalendari({ pedir, caducada, nota, servidor, tasques, canvia }) {
   }
   function pinta() {
     dibuixa();
-    if (d.connectat) $('ca-estat').textContent = `Última còpia de Google: ${new Date(d.rebut).toLocaleString('ca-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
+    if (d.connectat) $('ca-estat').textContent = `Google s’actualitza cada matí. Última còpia: ${new Date(d.rebut).toLocaleString('ca-ES', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}.`;
     index(); tot();
   }
   // En canviar de secció, el quadre de connectar i el peu només surten si toca.
@@ -143,11 +146,7 @@ const CLAU = '${c}';
 
 function connecta() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('envia').timeBased().everyHours(1).create();
-  CalendarApp.getAllOwnedCalendars().slice(0, 15).forEach((c) => {
-    try { ScriptApp.newTrigger('envia').forUserCalendar(c.getId()).onEventUpdated().create(); }
-    catch (e) { console.log('Aquest calendari només s’actualitzarà cada hora: ' + c.getName()); }
-  });
+  ScriptApp.newTrigger('envia').timeBased().everyDays(1).atHour(6).create();
   envia();
 }
 

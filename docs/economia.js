@@ -339,15 +339,22 @@ function crearEconomia({ pedir, caducada, nota, servidor }) {
   });
 
   // Connexió: l'script viu al teu full de Google i envia els canvis.
-  const script = (clau) => `// Envia la comptabilitat al hub cada vegada que canvies el full.
+  const script = (clau) => `// Envia la comptabilitat al hub quan tries Hub → Actualitza el hub al menú del full.
 const SERVIDOR = '${servidor}';
 const CLAU = '${clau}';
 
 function connecta() {
   ScriptApp.getProjectTriggers().forEach((t) => ScriptApp.deleteTrigger(t));
-  ScriptApp.newTrigger('envia').forSpreadsheet(SpreadsheetApp.getActive()).onEdit().create();
-  ScriptApp.newTrigger('envia').timeBased().everyDays(1).atHour(6).create();
   envia();
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('Hub').addItem('Actualitza el hub', 'actualitza').addToUi();
+}
+
+function actualitza() {
+  envia();
+  SpreadsheetApp.getActive().toast('El hub ja té les últimes xifres.', 'Hub');
 }
 
 function envia() {
