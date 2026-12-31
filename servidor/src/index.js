@@ -4,6 +4,7 @@ import { verificar } from './totp.js';
 const SESION = 12 * 3600e3;
 const MAX_FALLOS = 5;
 const BLOQUEO = 15 * 60e3;
+const MAX_FOTO = 1_000_000;
 const COLORES = ['coral', 'sol', 'espuma', 'arena'];
 
 const hash = async (t) =>
@@ -22,7 +23,11 @@ export class Caja extends DurableObject {
         CREATE TABLE IF NOT EXISTS ajustes (clave TEXT PRIMARY KEY, valor TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS proyectos (
           id TEXT PRIMARY KEY, nombre TEXT NOT NULL, detalle TEXT NOT NULL,
-          enlace TEXT NOT NULL, color TEXT NOT NULL, creado INTEGER NOT NULL);`);
+          enlace TEXT NOT NULL, color TEXT NOT NULL, creado INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS plan (
+          id TEXT PRIMARY KEY, texto TEXT NOT NULL DEFAULT '', hecho INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS fotos (
+          id TEXT PRIMARY KEY, version TEXT NOT NULL, datos BLOB NOT NULL);`);
       if (!this.leer('nombre') && env.SEMILLA) {
         const s = JSON.parse(env.SEMILLA);
         (s.proyectos ?? []).forEach((p, i) => this.guardar(crypto.randomUUID(), p, i));
@@ -90,6 +95,25 @@ export class Caja extends DurableObject {
   borrar(id) {
     this.sql.exec('DELETE FROM proyectos WHERE id = ?', id);
   }
+
+  plan() {
+    return {
+      casillas: this.sql.exec('SELECT id, texto, hecho FROM plan').toArray(),
+      fotos: this.sql.exec('SELECT id, version FROM fotos').toArray(),
+    };
+  }
+  escribir(id, texto, hecho) {
+    this.sql.exec('INSERT OR REPLACE INTO plan VALUES (?, ?, ?)', id, texto, hecho ? 1 : 0);
+  }
+  foto(id) {
+    return this.sql.exec('SELECT datos FROM fotos WHERE id = ?', id).toArray()[0]?.datos ?? null;
+  }
+  ponerFoto(id, datos) {
+    this.sql.exec('INSERT OR REPLACE INTO fotos VALUES (?, ?, ?)', id, crypto.randomUUID(), datos);
+  }
+  quitarFoto(id) {
+    this.sql.exec('DELETE FROM fotos WHERE id = ?', id);
+  }
 }
 
 function limpiar(p) {
@@ -151,6 +175,32 @@ export default {
       if (!p) return responder({ error: 'proyecto' }, 400);
       await caja.guardar(id, p);
       return responder(await caja.hub());
+    }
+
+    // Plan: "centro", o área 0-7 y casilla 0-8 (la 0 es el nombre del área).
+    if (ruta === 'GET /plan') return responder(await caja.plan());
+    const [, verbo, casilla, foto] = ruta.match(/^(GET|PUT|DELETE) \/plan\/(centro|[0-7]-[0-8])(\/foto)?$/) ?? [];
+    if (foto && verbo === 'GET') {
+      const datos = await caja.foto(casilla);
+      return datos
+        ? new Response(datos, { headers: { ...cabeceras, 'Content-Type': 'image/jpeg' } })
+        : responder({ error: 'foto' }, 404);
+    }
+    if (foto && verbo === 'PUT') {
+      if (Number(peticion.headers.get('Content-Length') ?? 0) > MAX_FOTO) return responder({ error: 'grande' }, 413);
+      const datos = await peticion.arrayBuffer();
+      if (datos.byteLength > MAX_FOTO) return responder({ error: 'grande' }, 413);
+      const [a, b, c] = new Uint8Array(datos);
+      if (a !== 0xff || b !== 0xd8 || c !== 0xff) return responder({ error: 'foto' }, 400);
+      await caja.ponerFoto(casilla, datos);
+      return responder(await caja.plan());
+    }
+    if (foto && verbo === 'DELETE') { await caja.quitarFoto(casilla); return responder(await caja.plan()); }
+    if (casilla && verbo === 'PUT') {
+      const d = await cuerpo();
+      if (typeof d?.texto !== 'string') return responder({ error: 'texto' }, 400);
+      await caja.escribir(casilla, d.texto.trim().slice(0, 80), d.hecho === true);
+      return responder(await caja.plan());
     }
     return responder({ error: 'ruta' }, 404);
   },

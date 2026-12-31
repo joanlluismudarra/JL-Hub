@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'self' https://hub.jlhub98.workers.dev http://localhost:8787; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://hub.jlhub98.workers.dev http://localhost:8787; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#ffffff">
@@ -11,10 +11,10 @@
 <title>Hub</title>
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="fuentes/onest.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body class="fuera">
-<svg hidden><symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-vision" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.500"/></symbol><symbol id="i-prioridades" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol><symbol id="i-propositos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol><symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol><symbol id="i-proyectos" viewBox="0 0 24 24"><path d="m12 3 8.500 4.500L12 12 3.500 7.500ZM3.500 12 12 16.500 20.500 12M3.500 16.500 12 21l8.500-4.500"/></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></symbol><symbol id="i-vitalidad" viewBox="0 0 24 24"><path d="M12 8c-2-2.500-7-2-7 3.500C5 16 8.500 21 12 19.500 15.500 21 19 16 19 11.500 19 6 14 5.500 12 8ZM12 8c0-2 1-4 3.500-5"/></symbol><symbol id="i-inteligencia" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2ZM12 6v14"/></symbol><symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol></svg>
+<svg hidden><symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol><symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9.300 4v16M14.700 4v16M4 9.300h16M4 14.700h16"/></symbol><symbol id="i-hecho" viewBox="0 0 24 24"><path d="m5 12.500 4.500 4.500L19 7.500"/></symbol><symbol id="i-vision" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.500" cy="9" r="1.500"/></symbol><symbol id="i-prioridades" viewBox="0 0 24 24"><path d="M5 21V4h11l-2 4 2 4H5"/></symbol><symbol id="i-propositos" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4"/><path d="M12 12h.01"/></symbol><symbol id="i-dia" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/></symbol><symbol id="i-proyectos" viewBox="0 0 24 24"><path d="m12 3 8.500 4.500L12 12 3.500 7.500ZM3.500 12 12 16.500 20.500 12M3.500 16.500 12 21l8.500-4.500"/></symbol><symbol id="i-fuerza" viewBox="0 0 24 24"><path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12"/></symbol><symbol id="i-vitalidad" viewBox="0 0 24 24"><path d="M12 8c-2-2.500-7-2-7 3.500C5 16 8.500 21 12 19.500 15.500 21 19 16 19 11.500 19 6 14 5.500 12 8ZM12 8c0-2 1-4 3.500-5"/></symbol><symbol id="i-inteligencia" viewBox="0 0 24 24"><path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2ZM12 6v14"/></symbol><symbol id="i-candado" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol><symbol id="i-mas" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-izq" viewBox="0 0 24 24"><path d="m14.500 6-6 6 6 6"/></symbol><symbol id="i-der" viewBox="0 0 24 24"><path d="m9.500 6 6 6-6 6"/></symbol></svg>
 
 <section id="puerta">
   <div class="portal"></div>
@@ -37,7 +37,7 @@
 <div id="hub" hidden>
   <nav aria-label="Secciones">
     <div class="marca"><img src="icono.svg" alt="" width="40" height="40"><b>Hub</b></div>
-    <button data-ir="inicio" aria-label="Inicio"><svg class="i" aria-hidden="true"><use href="#i-inicio"/></svg><span>Inicio</span></button><button data-ir="vision" aria-label="Vision board"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span>Vision board</span></button><button data-ir="prioridades" aria-label="Prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span>Prioridades</span></button><button data-ir="propositos" aria-label="Propósitos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span>Propósitos</span></button><button data-ir="dia" aria-label="Mi día a día"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span>Mi día a día</span></button><button data-ir="proyectos" aria-label="Proyectos"><svg class="i" aria-hidden="true"><use href="#i-proyectos"/></svg><span>Proyectos</span></button>
+    <button data-ir="inicio" aria-label="Inicio"><svg class="i" aria-hidden="true"><use href="#i-inicio"/></svg><span>Inicio</span></button><button data-ir="plan" aria-label="Plan 2027"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span>Plan 2027</span></button><button data-ir="vision" aria-label="Vision board"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span>Vision board</span></button><button data-ir="prioridades" aria-label="Prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span>Prioridades</span></button><button data-ir="propositos" aria-label="Propósitos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span>Propósitos</span></button><button data-ir="dia" aria-label="Mi día a día"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span>Mi día a día</span></button><button data-ir="proyectos" aria-label="Proyectos"><svg class="i" aria-hidden="true"><use href="#i-proyectos"/></svg><span>Proyectos</span></button>
   </nav>
   <main>
     <header class="arriba">
@@ -59,7 +59,7 @@
 
       <section class="panel sistema" data-en="inicio">
         <h2>Misiones</h2>
-        <ul><li><button data-ir="vision"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span><b>Vision board</b><small>Siguiente misión</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span><b>Prioridades</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="propositos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span><b>Propósitos</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span><b>Mi día a día</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li></ul>
+        <ul><li><button data-ir="plan"><svg class="i" aria-hidden="true"><use href="#i-plan"/></svg><span><b>Plan 2027</b><small id="mision-plan">En marcha</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="vision"><svg class="i" aria-hidden="true"><use href="#i-vision"/></svg><span><b>Vision board</b><small>Siguiente</small></span><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></li><li><button data-ir="prioridades"><svg class="i" aria-hidden="true"><use href="#i-prioridades"/></svg><span><b>Prioridades</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="propositos"><svg class="i" aria-hidden="true"><use href="#i-propositos"/></svg><span><b>Propósitos</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li><li><button data-ir="dia"><svg class="i" aria-hidden="true"><use href="#i-dia"/></svg><span><b>Mi día a día</b><small>Bloqueada</small></span><svg class="i" aria-hidden="true"><use href="#i-candado"/></svg></button></li></ul>
       </section>
 
       <section class="panel personaje" data-en="inicio">
@@ -71,6 +71,14 @@
         <div class="cabecera"><h2>Proyectos</h2><button id="nuevo" class="redondo" aria-label="Añadir proyecto"><svg class="i" aria-hidden="true"><use href="#i-mas"/></svg></button></div>
         <ul id="proyectos"></ul>
         <p id="vacio" hidden>Aún no hay proyectos. Añade el primero y lo tendrás aquí desde cualquier sitio.</p>
+      </section>
+
+      <section class="plan" data-en="plan" aria-label="Plan 2027">
+        <div class="zona" hidden id="zona">
+          <button id="volver">Todas las áreas</button>
+          <div><button id="zona-antes" class="redondo" aria-label="Área anterior"><svg class="i" aria-hidden="true"><use href="#i-izq"/></svg></button><button id="zona-despues" class="redondo" aria-label="Área siguiente"><svg class="i" aria-hidden="true"><use href="#i-der"/></svg></button></div>
+        </div>
+        <div id="mandala"></div>
       </section>
 
       <section class="panel pronto" data-en="vision prioridades propositos dia">
@@ -98,7 +106,20 @@
     <div class="acciones"><button type="button" id="borrar">Borrar</button><button type="button" id="cancelar">Cancelar</button><button class="fuerte">Guardar</button></div>
   </form>
 </dialog>
+<dialog id="casilla" aria-labelledby="casilla-titulo">
+  <form id="casilla-form" novalidate>
+    <h2 id="casilla-titulo"></h2>
+    <div id="casilla-texto"><label for="c-texto">Texto</label><textarea id="c-texto" maxlength="80" rows="2"></textarea></div>
+    <div class="foto"><img id="c-vista" alt="Foto elegida" hidden>
+      <label class="elegir" for="c-foto" id="c-elegir">Añadir foto</label><input id="c-foto" type="file" accept="image/*">
+      <button type="button" id="c-quitar">Quitar foto</button></div>
+    <label class="logro" id="c-logro"><input type="checkbox" id="c-hecho">Conseguido</label>
+    <p id="casilla-aviso" role="alert"></p>
+    <div class="acciones"><button type="button" id="c-cancelar">Cancelar</button><button type="button" id="c-seguir">Guardar y seguir</button><button class="fuerte">Guardar</button></div>
+  </form>
+</dialog>
 <noscript>Esta página necesita JavaScript.</noscript>
-<script src="app.js?v=2"></script>
+<script src="plan.js?v=3"></script>
+<script src="app.js?v=3"></script>
 </body>
 </html>

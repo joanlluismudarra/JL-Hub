@@ -1,7 +1,7 @@
 // Comprueba el servidor local (npm run dev) con las claves de prueba de .dev.vars.
 import assert from 'node:assert/strict';
 import { codigo } from './src/totp.js';
-const S = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', B = 'http://localhost:8787';
+const S = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', B = process.argv[2] ?? 'http://localhost:8787';
 const p = async (m, r, { cuerpo, sesion, origen = 'http://localhost:4173' } = {}) => {
   const x = await fetch(B + r, { method: m, headers: { Origin: origen, ...(sesion && { Authorization: `Bearer ${sesion}` }) }, body: cuerpo && JSON.stringify(cuerpo) });
   return { s: x.status, d: await x.json().catch(() => null) };
@@ -24,6 +24,19 @@ const id = crypto.randomUUID();
 assert.equal((await p('PUT', `/proyectos/${id}`, { sesion, cuerpo: { nombre: 'x', enlace: 'javascript:alert(1)' } })).s, 400); ok('enlace peligroso, rechazado');
 assert.equal((await p('PUT', `/proyectos/${id}`, { sesion, cuerpo: { nombre: '<b>x</b>', enlace: 'https://example.com' } })).s, 200);
 assert.ok(!(await p('DELETE', `/proyectos/${id}`, { sesion })).d.proyectos.some((q) => q.id === id)); ok('añade y borra proyectos');
+const casilla = async () => (await p('GET', '/plan', { sesion })).d;
+assert.equal((await p('GET', '/plan')).s, 401); ok('sin sesión no hay plan');
+assert.equal((await p('PUT', '/plan/2-3', { sesion, cuerpo: { texto: 'Leer 20 min', hecho: true } })).s, 200);
+assert.deepEqual((await casilla()).casillas, [{ id: '2-3', texto: 'Leer 20 min', hecho: 1 }]); ok('guarda una casilla');
+assert.equal((await p('PUT', '/plan/8-1', { sesion, cuerpo: { texto: 'x' } })).s, 404); ok('casilla inexistente, rechazada');
+const foto = (m, datos, s = sesion) => fetch(`${B}/plan/2-3/foto`, { method: m, body: datos, headers: { Origin: 'http://localhost:4173', Authorization: `Bearer ${s}` } });
+const jpg = new Uint8Array(5000).fill(7); jpg.set([0xff, 0xd8, 0xff]);
+assert.equal((await foto('PUT', new TextEncoder().encode('<script>'))).status, 400); ok('archivo que no es foto, rechazado');
+assert.equal((await foto('PUT', new Uint8Array(1_000_001).fill(255))).status, 413); ok('foto enorme, rechazada');
+assert.equal((await foto('PUT', jpg)).status, 200);
+assert.deepEqual(new Uint8Array(await (await foto('GET')).arrayBuffer()), jpg); ok('guarda y devuelve la foto idéntica');
+assert.equal((await foto('GET', undefined, 'x')).status, 401); ok('foto sin sesión, rechazada');
+await foto('DELETE'); assert.equal((await casilla()).fotos.length, 0); ok('quita la foto');
 assert.equal((await p('POST', '/salir', { sesion })).s, 200);
 assert.equal((await p('GET', '/hub', { sesion })).s, 401); ok('al salir, la sesión deja de valer');
 const rs = await Promise.all(Array.from({ length: 12 }, () => entra(malo)));

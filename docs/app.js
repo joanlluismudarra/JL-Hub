@@ -13,11 +13,12 @@
     const headers = {};
     const sesion = localStorage.getItem(SESION);
     if (sesion) headers.Authorization = `Bearer ${sesion}`;
-    if (cuerpo) headers['Content-Type'] = 'application/json';
+    const foto = cuerpo instanceof Blob;
+    if (cuerpo) headers['Content-Type'] = foto ? 'image/jpeg' : 'application/json';
     let r, datos;
     try {
-      r = await fetch(servidor + ruta, { method: metodo, headers, body: cuerpo && JSON.stringify(cuerpo) });
-      datos = await r.json();
+      r = await fetch(servidor + ruta, { method: metodo, headers, body: foto ? cuerpo : cuerpo && JSON.stringify(cuerpo) });
+      datos = r.ok && r.headers.get('Content-Type') === 'image/jpeg' ? await r.blob() : await r.json();
     } catch { throw new Fallo(0); }
     if (!r.ok) throw new Fallo(r.status, datos);
     return datos;
@@ -86,7 +87,7 @@
 
   // Secciones
   const PRONTO = {
-    vision: `Aquí irán las imágenes y frases de lo que quieres para ${meta}. Es lo siguiente que construimos.`,
+    vision: `Aquí irán las imágenes y frases de lo que quieres para ${meta}. Es la siguiente misión después de tu plan.`,
     prioridades: 'Aquí ordenarás qué va antes y qué puede esperar. Se desbloquea después del vision board.',
     propositos: `Aquí irá lo que quieres cumplir en ${meta}. Se desbloquea después de las prioridades.`,
     dia: 'Aquí verás el resumen de cada jornada. Es la última misión de esta lista.',
@@ -97,6 +98,7 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
+    plan.alejar();
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
       $('pronto-titulo').textContent = $('titulo').textContent;
@@ -105,6 +107,8 @@
     scrollTo(0, 0);
   }
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
+
+  const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
   // Entrada
   function avisar(id, texto, error = false) { $(id).textContent = texto; $(id).classList.toggle('error', error); }
@@ -116,6 +120,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     if ($('ficha').open) $('ficha').close();
+    plan.vaciar();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -202,7 +207,9 @@
     }));
   }
   async function abrir() {
-    pintar(await pedir('GET', '/hub'));
+    const [datos, datosPlan] = await Promise.all([pedir('GET', '/hub'), pedir('GET', '/plan')]);
+    pintar(datos);
+    plan.abrir(datos.nombre, datosPlan);
     $('puerta').hidden = true;
     $('hub').hidden = false;
     document.body.classList.remove('fuera');
