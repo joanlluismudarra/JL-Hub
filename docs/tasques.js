@@ -1,5 +1,5 @@
 // Secció Tasques i el resum de l'inici. Tot passa pel servidor del hub, que és qui parla amb Todoist.
-function crearTasques({ pedir, caducada, nota }) {
+function crearTasques({ pedir, caducada, nota, canvia }) {
   const $ = (id) => document.getElementById(id);
   const el = (tag, classe, text) => {
     const n = document.createElement(tag);
@@ -252,10 +252,10 @@ function crearTasques({ pedir, caducada, nota }) {
   function pinta() {
     document.body.classList.toggle('sense-tq', !d.connectat);
     $('tq-connecta').hidden = d.connectat;
-    if (!d.connectat) { $('tq-clau-avis').textContent = d.avis ?? ''; inici(); nivell(); return; }
+    if (!d.connectat) { $('tq-clau-avis').textContent = d.avis ?? ''; inici(); nivell(); canvia(); return; }
     $('tq-estat').textContent = `Sincronitzat a les ${new Date(carregat).toLocaleTimeString('ca-ES', { hour: '2-digit', minute: '2-digit' })}.`;
     document.querySelectorAll('#tq-vistes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.vista === vista));
-    llista(); resum(); inici(); grafic(); nivell();
+    llista(); resum(); inici(); grafic(); nivell(); canvia();
   }
 
   // Fitxa per afegir i editar
@@ -338,6 +338,9 @@ function crearTasques({ pedir, caducada, nota }) {
   return {
     obre() { viu = true; $('rt-cos').replaceChildren(el('p', 'gris', 'Carregant les tasques…')); carrega(); },
     dibuixa,
+    connectat: () => Boolean(d?.connectat),
+    // Per al calendari: les obertes amb data, i com pintar-ne la fila.
+    pendents: () => (d?.connectat ? obertes().filter((t) => t.dia).map((t) => ({ dia: t.dia, hora: t.hora, net: net(t.text), fila: () => fila(t) })) : []),
     buida() {
       viu = false; torn++; d = null; carregat = 0; enCurs.clear(); nivellVist = null;
       if ($('tasca').open) $('tasca').close();

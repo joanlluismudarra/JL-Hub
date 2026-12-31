@@ -1,6 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
 import { verificar } from './totp.js';
 import { llegir } from './full.js';
+import { netejaCalendari } from './calendari-net.js';
 import { netejaErgon } from './ergon-net.js';
 import { ErrorTodoist, ID, activitat, arxiu, camps, client, estat, fetesDe } from './todoist.js';
 
@@ -9,6 +10,7 @@ const MAX_FALLOS = 5;
 const BLOQUEO = 15 * 60e3;
 const MAX_FULL = 1_000_000;
 const MAX_FOTO = 1_000_000;
+const MAX_CALENDARI = 1_500_000; // hi ha de cabre en una fila
 const COLORES = ['coral', 'sol', 'espuma', 'arena'];
 
 const hash = async (t) =>
@@ -168,6 +170,14 @@ export class Caja extends DurableObject {
     this.sql.exec("DELETE FROM ajustes WHERE clave IN ('ergon', 'ergon_rebut', 'ergon_script', 'ergon_clau')");
     this.sql.exec('DELETE FROM ergon_fotos');
   }
+
+  // Google Calendar: l'última còpia que n'ha enviat l'script.
+  calendari() {
+    const d = JSON.parse(this.leer('calendari') ?? 'null');
+    return { connectat: Boolean(d), rebut: Number(this.leer('calendari_rebut') ?? 0), ...d };
+  }
+  rebreCalendari(d) { this.poner('calendari', JSON.stringify(d)); this.poner('calendari_rebut', Date.now()); this.poner('calendari_script', '1'); }
+  oblidaCalendari() { this.sql.exec("DELETE FROM ajustes WHERE clave IN ('calendari', 'calendari_rebut', 'calendari_script', 'calendari_clau')"); }
 
   // Todoist: la clau, i l'historial del que s'ha tancat (Todoist no el conserva per sempre).
   todoist() {
@@ -344,6 +354,19 @@ export default {
       if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida('economia', clau))) return responder({ error: 'clau' }, 401);
       return responder(...await rebre(peticion, caja, true));
     }
+    if (peticion.method === 'POST' && new URL(peticion.url).pathname === '/calendari/script') {
+      const clau = (peticion.headers.get('Authorization') ?? '').replace(/^Bearer /, '');
+      const caja = env.CAJA.get(env.CAJA.idFromName('jl'));
+      if (!/^[0-9a-f]{64}$/.test(clau) || !(await caja.clauValida('calendari', clau))) return responder({ error: 'clau' }, 401);
+      if (Number(peticion.headers.get('Content-Length') ?? 0) > MAX_CALENDARI) return responder({ error: 'gran' }, 413);
+      const dades = await peticion.arrayBuffer();
+      if (dades.byteLength > MAX_CALENDARI) return responder({ error: 'gran' }, 413);
+      let d = null;
+      try { d = netejaCalendari(JSON.parse(new TextDecoder().decode(dades))); } catch { /* no és JSON */ }
+      if (!d) return responder({ error: 'format' }, 400);
+      await caja.rebreCalendari(d);
+      return responder({ actes: d.actes.length });
+    }
     // El programa del PC que llegeix Ergon: igual, amb la seva pròpia clau.
     const [, fotoErgon] = new URL(peticion.url).pathname.match(/^\/ergon\/script(?:\/foto\/([0-9a-f]{32}))?$/) ?? [null, null];
     if ((peticion.method === 'PUT' && fotoErgon) || (peticion.method === 'POST' && new URL(peticion.url).pathname === '/ergon/script')) {
@@ -432,6 +455,9 @@ export default {
       return responder(await caja.economia());
     }
 
+    if (ruta === 'GET /calendari') return responder(await caja.calendari());
+    if (ruta === 'POST /calendari/clau') return responder({ clau: await caja.novaClau('calendari') });
+    if (ruta === 'DELETE /calendari') { await caja.oblidaCalendari(); return responder(await caja.calendari()); }
     if (ruta === 'GET /ergon') return responder(await caja.ergon());
     if (ruta === 'POST /ergon/clau') return responder({ clau: await caja.novaClau('ergon') });
     if (ruta === 'DELETE /ergon') { await caja.oblidaErgon(); return responder(await caja.ergon()); }

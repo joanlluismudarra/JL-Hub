@@ -76,8 +76,13 @@
     const celdas = ['dl', 'dt', 'dc', 'dj', 'dv', 'ds', 'dg'].map((l) => el('span', 'letra', l));
     for (let k = 0; k < 42; k++) {
       const d = new Date(inicio); d.setDate(inicio.getDate() + k);
-      const c = el('span', d.getMonth() !== mes.getMonth() ? 'otro' : d.toDateString() === hoy.toDateString() ? 'hoy' : '', String(d.getDate()));
+      const c = el('button', d.getMonth() !== mes.getMonth() ? 'otro' : d.toDateString() === hoy.toDateString() ? 'hoy' : '', String(d.getDate()));
       if (c.className === 'hoy') c.setAttribute('aria-current', 'date');
+      const q = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      c.setAttribute('aria-label', d.toLocaleDateString('ca-ES', { day: 'numeric', month: 'long' }));
+      c.addEventListener('click', () => { ir('calendari'); calendari.mostra(q); });
+      const colores = calendari.colors(q);
+      if (colores.length) { const p = el('span', 'punts'); p.append(...colores.map((x) => { const i = el('i'); i.style.background = x; return i; })); c.append(p); }
       celdas.push(c);
     }
     $('dias').replaceChildren(...celdas);
@@ -98,7 +103,7 @@
       if (b.dataset.ir === vista) { b.setAttribute('aria-current', 'page'); $('titulo').textContent = b.textContent; }
       else b.removeAttribute('aria-current');
     });
-    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa();
+    plan.alejar(); economia.dibuixa(); tasques.dibuixa(); salut.dibuixa(); calendari.dibuixa();
     if (PRONTO[vista]) {
       $('pronto-icono').setAttribute('href', `#i-${vista}`);
       $('pronto-titulo').textContent = $('titulo').textContent;
@@ -109,7 +114,8 @@
   document.querySelectorAll('[data-ir]').forEach((b) => b.addEventListener('click', () => ir(b.dataset.ir)));
 
   const economia = crearEconomia({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor });
-  const tasques = crearTasques({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a) });
+  const tasques = crearTasques({ pedir, caducada: (e) => caducada(e), nota: (t, a) => nota(t, a), canvia: () => calendari.tasques() });
+  const calendari = crearCalendari({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t), servidor, tasques, canvia: () => calendario() });
   const salut = crearSalut({ pedir, caducada: (e) => caducada(e), nota: (t) => nota(t) });
   const plan = crearPlan({ pedir, caducada: (e) => caducada(e) });
 
@@ -123,7 +129,7 @@
   function mostrarPuerta(texto = '', error = false) {
     clearInterval(reloj);
     if ($('ficha').open) $('ficha').close();
-    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida();
+    plan.vaciar(); economia.buida(); tasques.buida(); salut.buida(); calendari.buida();
     proyectos = []; $('proyectos').replaceChildren(); $('nota').textContent = '';
     document.body.classList.add('fuera');
     $('hub').hidden = true;
@@ -215,6 +221,7 @@
     plan.abrir(datos.nombre, datosPlan);
     economia.rep(datosEco);
     salut.obre();
+    calendari.obre();
     tasques.obre(); // a part: si Todoist va lent, el hub no s'espera
     $('puerta').hidden = true;
     $('hub').hidden = false;
